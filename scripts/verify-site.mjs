@@ -6,6 +6,7 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const base = new URL('https://cheatenginenet.github.io/docs/');
 const failures = new Set();
 const documents = new Map();
+const linkedPages = new Set();
 
 function indexDirectory(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -31,7 +32,8 @@ function fileFor(url) {
 
 indexDirectory(dist);
 for (const path of [
-  '', 'compatibility/', 'releases/', 'sdk/', 'sdk/getting-started/', 'sdk/reference/',
+  '', 'learn/', 'compatibility/', 'releases/', 'sdk/', 'sdk/getting-started/', 'sdk/reference/',
+  ...['sdk', 'client', 'mcp'].flatMap((key) => [key + '/tutorials/', key + '/source/']),
   'client/', 'client/getting-started/', 'client/reference/', 'mcp/', 'mcp/getting-started/',
   'mcp/reference/tools/', 'mcp/reference/resources/', 'mcp/reference/prompts/', 'pagefind/pagefind.js',
 ]) {
@@ -53,6 +55,9 @@ for (const [file, { html }] of documents) {
       continue;
     }
     const target = fileFor(url);
+    if (match[0].startsWith('<a ') && target && target !== file && documents.has(target)) {
+      linkedPages.add(target);
+    }
     if (!target) {
       failures.add(label + ': missing URL: ' + href);
     } else if (url.hash && documents.has(target) && !documents.get(target).ids.has(decodeURIComponent(url.hash.slice(1)))) {
@@ -61,9 +66,16 @@ for (const [file, { html }] of documents) {
   }
 }
 
+for (const file of documents.keys()) {
+  const label = relative(dist, file).split(sep).join('/');
+  if (label !== '404.html' && label !== 'index.html' && !linkedPages.has(file)) {
+    failures.add(label + ': no incoming link from another page');
+  }
+}
+
 if (failures.size) {
   console.error([...failures].join('\n'));
   process.exitCode = 1;
 } else {
-  console.log('Verified ' + documents.size + ' HTML pages, internal links and anchors, assets, and the search bundle under ' + base.pathname);
+  console.log('Verified ' + documents.size + ' HTML pages, incoming links, internal anchors, assets, and the search bundle under ' + base.pathname);
 }

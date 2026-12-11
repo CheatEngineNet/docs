@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none" stroke="#000">
+  <defs>
+    <g id="circuit">
+      <g stroke-linejoin="round">
+        <path d="M137 150H24m114-15h-31l-30-30H33m109 15h-24L80 82H60m89 24-54-54H41m116 42-18-18V47l-16-16H99" />
+        <path d="M138 165h-30l-32 32H20m122-17h-23l-35 35H58m91-21-46 46H77m80-34-18 18v22l-21 21H98" />
+        <path d="M168 219v31l-22 22m22-191V59l-31-31M119 150l-20 20H61l-7 7H38M92 150l-23-23H44"/>
+      </g>
+      <circle cx="21" cy="150" r="3"/><circle cx="30" cy="105" r="3"/>
+      <circle cx="57" cy="82" r="3"/><circle cx="38" cy="52" r="3"/>
+      <circle cx="96" cy="31" r="3"/><circle cx="17" cy="197" r="3"/>
+      <circle cx="55" cy="215" r="3"/><circle cx="74" cy="240" r="3"/>
+      <circle cx="95" cy="267" r="3"/><circle cx="144" cy="274" r="3"/>
+      <circle cx="135" cy="26" r="3"/><circle cx="35" cy="177" r="3"/><circle cx="41" cy="127" r="3"/>
+      <path d="M22 76h10m-5-5v10m9 157h10m-5-5v10M184 23h10m-5-5v10m-5 245h10m-5-5v10"/>
+      <path stroke-width="2" d="M115 120 77 82H60M97 176l-21 21H32m112 2-41 41H78"/>
+    </g>
+  </defs>
+  <use href="#circuit"/>
+  <use href="#circuit" transform="rotate(180 240 150)"/>
+  <circle cx="240" cy="150" r="103"/>
+  <circle cx="240" cy="150" r="116" stroke-dasharray="1 6" stroke-width="4"/>
+  <circle cx="240" cy="150" r="130" stroke-dasharray="25 124 55 204"/>
+</svg>

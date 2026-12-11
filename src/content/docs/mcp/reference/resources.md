@@ -8,70 +8,357 @@ editUrl: false
 
 Resource and template names are based on the 2.0.0 gateway contract. [Release contract snapshot](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/75fd4328dc08253d1cb6a907dd5c8757b530a060/tests/CheatEngine.Mcp.Tests/Contract/Golden/gateway-resources.json)
 
+Use ` resources/read ` with the URI. Fixed knowledge documents work without an active plugin. For templates, expand path variables and include only the query values you need. Some live views require a recently prepared tool result. [Try a resource read](/docs/mcp/tutorials/lab-resources/)
+
 ## Resource URIs
 
-| URI | Title | Media type |
-| --- | --- | --- |
-| ` cheatengine://docs/address-expressions ` | Address expressions and number formats | ` text/markdown ` |
-| ` cheatengine://docs/aob-signatures ` | AOB signatures | ` text/markdown ` |
-| ` cheatengine://docs/auto-assembler ` | Auto Assembler syntax and templates | ` text/markdown ` |
-| ` cheatengine://docs/ce-tutorial ` | Cheat Engine tutorial map | ` text/markdown ` |
-| ` cheatengine://docs/cheat-recipes ` | Cheat recipes by goal | ` text/markdown ` |
-| ` cheatengine://docs/cheat-tables ` | Address list records and cheat tables | ` text/markdown ` |
-| ` cheatengine://docs/code-analysis ` | Disassembly and code analysis | ` text/markdown ` |
-| ` cheatengine://docs/configuration ` | Configuration reference | ` text/markdown ` |
-| ` cheatengine://docs/connection-troubleshooting ` | Connection setup and troubleshooting | ` text/markdown ` |
-| ` cheatengine://docs/debugger ` | Debugger methods | ` text/markdown ` |
-| ` cheatengine://docs/emulators ` | Emulator memory | ` text/markdown ` |
-| ` cheatengine://docs/errors-and-recovery ` | Failure kinds and recovery | ` text/markdown ` |
-| ` cheatengine://docs/game-engines ` | Game engines and runtimes | ` text/markdown ` |
-| ` cheatengine://docs/getting-started ` | Getting started | ` text/markdown ` |
-| ` cheatengine://docs/glossary ` | Glossary | ` text/markdown ` |
-| ` cheatengine://docs/kernel ` | Kernel access (DBK/DBVM) | ` text/markdown ` |
-| ` cheatengine://docs/lua ` | Lua in CheatEngine.Mcp | ` text/markdown ` |
-| ` cheatengine://docs/lua-api ` | Cheat Engine Lua API cheat sheet | ` text/markdown ` |
-| ` cheatengine://docs/memory-model ` | Windows process memory | ` text/markdown ` |
-| ` cheatengine://docs/mono-and-dotnet ` | Unity (Mono) and .NET targets | ` text/markdown ` |
-| ` cheatengine://docs/pointers ` | Pointers and pointer scans | ` text/markdown ` |
-| ` cheatengine://docs/safety ` | Safety and responsible use | ` text/markdown ` |
-| ` cheatengine://docs/speedhack ` | Speedhack | ` text/markdown ` |
-| ` cheatengine://docs/structures ` | Structures and dissect | ` text/markdown ` |
-| ` cheatengine://docs/tool-map ` | Tool map | ` text/markdown ` |
-| ` cheatengine://docs/troubleshooting-scans ` | When a scan finds nothing | ` text/markdown ` |
-| ` cheatengine://docs/unity-il2cpp ` | Unity IL2CPP targets | ` text/markdown ` |
-| ` cheatengine://docs/unreal-engine ` | Unreal Engine 4 and 5 targets | ` text/markdown ` |
-| ` cheatengine://docs/value-scans ` | Value scan strategy | ` text/markdown ` |
-| ` cheatengine://docs/value-types ` | Value types and data encodings | ` text/markdown ` |
-| ` cheatengine://docs/workflows ` | Workflows and session rules | ` text/markdown ` |
-| ` cheatengine://docs/x64-injection ` | x64 code injection essentials | ` text/markdown ` |
-| ` cheatengine://instances ` | Cheat Engine instances | ` application/json ` |
+### Address expressions and number formats
+
+` cheatengine://docs/address-expressions ` · ` text/markdown `
+
+Where Cheat Engine address expressions are accepted, their grammar and pointer notations, and the strict number formats some parameters and outputs use instead.
+
+### AOB signatures
+
+` cheatengine://docs/aob-signatures ` · ` text/markdown `
+
+Byte patterns that survive updates: wildcard and masking rules, generating and proving signatures, finding a value's exact bytes, injection scaffolds and repair after an update.
+
+### Auto Assembler syntax and templates
+
+` cheatengine://docs/auto-assembler ` · ` text/markdown `
+
+Auto Assembler syntax, commands and directives, how scripts are classified against the gates, what asm\_check proves, the AOB injection scaffold, code patches, nearby allocation and the check-apply-verify-release cycle.
+
+### Cheat Engine tutorial map
+
+` cheatengine://docs/ce-tutorial ` · ` text/markdown `
+
+The tutorial's steps and gtutorial's levels mapped to techniques, workflows and tools, with the step passwords, addresses verified on the CE 7.7 builds and a safe smoke test for a new setup.
+
+### Cheat recipes by goal
+
+` cheatengine://docs/cheat-recipes ` · ` text/markdown `
+
+For each common cheat goal: where games usually store the value, the data and code routes, how to verify the result, the robust form and the scope limits.
+
+### Address list records and cheat tables
+
+` cheatengine://docs/cheat-tables ` · ` text/markdown `
+
+Address-list records: types, writing-safe creation, pointer chains and +offset fields, freezing, script records, groups and deletes, loading and saving cheat tables with their switch checks, and robust tables.
+
+### Disassembly and code analysis
+
+` cheatengine://docs/code-analysis ` · ` text/markdown `
+
+Reading disassembly, function graphs, dissector references and strings, imports and RIP-relative globals to learn what a value means, where its base comes from and where to patch.
+
+### Configuration reference
+
+` cheatengine://docs/configuration ` · ` text/markdown `
+
+Every plugin and gateway setting with its default and bounds: precedence, the capability gates and what each refuses, execution limits, file and table roots, environment variables and log files.
+
+### Connection setup and troubleshooting
+
+` cheatengine://docs/connection-troubleshooting ` · ` text/markdown `
+
+Plugin, gateway and AI-client setup, and what to check when instance\_list is empty, an instance is unavailable, or a call times out, is busy or is refused by a setting.
+
+### Debugger methods
+
+` cheatengine://docs/debugger ` · ` text/markdown `
+
+Debugger interfaces and gates, the four breakpoint slots and methods, find-what-writes captures and data-hit heuristics, traces, registers and stepping, and how to leave the target running.
+
+### Emulator memory
+
+` cheatengine://docs/emulators ` · ` text/markdown `
+
+Emulated consoles: finding the guest RAM base, letting Cheat Engine scan mapped memory, big-endian search, read and write, guest versus host addresses and pointers, per-emulator notes and dynarec pitfalls.
+
+### Failure kinds and recovery
+
+` cheatengine://docs/errors-and-recovery ` · ` text/markdown `
+
+The error envelope and resource error codes, every failure kind and host effect with its next step, timeouts, stale ids, and releasing or acknowledging owned resources without repeating a side effect.
+
+### Game engines and runtimes
+
+` cheatengine://docs/game-engines ` · ` text/markdown `
+
+How to identify a game's engine or runtime and predict how it stores values, with per-engine notes and the cases that are out of scope.
+
+### Getting started
+
+` cheatengine://docs/getting-started ` · ` text/markdown `
+
+Start here when new: what the plugin and gateway are, the first calls of a session, the settings that gate features, where the docs and prompts live, scope and consent, and how to release what MCP holds.
+
+### Glossary
+
+` cheatengine://docs/glossary ` · ` text/markdown `
+
+Short definitions of Cheat Engine and MCP terms, such as AOB, code cave, pointer chain, host effect and job, each with the tool or workflow that uses it.
+
+### Kernel access (DBK/DBVM)
+
+` cheatengine://docs/kernel ` · ` text/markdown `
+
+The DBK driver and DBVM hypervisor tools: why they are usually unavailable, the kernel access switch and its gaps, loading DBVM, physical memory, page watches, hazards and recovery.
+
+### Lua in CheatEngine.Mcp
+
+` cheatengine://docs/lua ` · ` text/markdown `
+
+Dedicated tools versus lua\_execute: how a chunk runs and fails, how return values map to JSON, main-thread and shared-state rules, why Lua must never bypass a gate, and searching celua.txt with lua\_find\_api.
+
+### Cheat Engine Lua API cheat sheet
+
+` cheatengine://docs/lua-api ` · ` text/markdown `
+
+Cheat Engine 7.7 Lua functions by area for lua\_execute chunks: celua.txt signatures, danger tags, source-checked traps (offset order, breakpoint callback returns, readString bytes), the tool to prefer and what to avoid.
+
+### Windows process memory
+
+` cheatengine://docs/memory-model ` · ` text/markdown `
+
+Regions, protections, module sections, heaps, stacks and what static means in a Windows process; why a read fails, how to change protection safely, and which tool answers which question about an address.
+
+### Unity (Mono) and .NET targets
+
+` cheatengine://docs/mono-and-dotnet ` · ` text/markdown `
+
+Choosing between the Mono and .NET collectors, what mono\_attach and the Uses Mono option change, reading classes, fields, statics, instances and methods, and invoking or injecting managed code safely.
+
+### Pointers and pointer scans
+
+` cheatengine://docs/pointers ` · ` text/markdown `
+
+Pointer notation and offset order, reading a chain, manual chains from a writer, pointer maps, path searches, rescans and their limits, ranking chains, storing them in records, and fallbacks.
+
+### Safety and responsible use
+
+` cheatengine://docs/safety ` · ` text/markdown `
+
+Read before the first change: allowed targets, consent, backups, what the four gates do and do not stop, what MCP tracks and how to undo the rest, and the DBK/DBVM and Windows-protection rules.
+
+### Speedhack
+
+` cheatengine://docs/speedhack ` · ` text/markdown `
+
+How the speedhack hooks a game's clocks, its lasting host effects and how to restore normal speed.
+
+### Structures and dissect
+
+` cheatengine://docs/structures ` · ` text/markdown `
+
+Structure layouts: finding and identifying a base (RTTI), .NET, Mono, PDB and autoguess sources, reading and retyping fields, recognising common data, comparing instances, rename, C header export and cleanup.
+
+### Tool map
+
+` cheatengine://docs/tool-map ` · ` text/markdown `
+
+Every tool by domain with its purpose, the setting (gate) it needs and its dispatch class; the running schema stays the authority for parameters and results.
+
+### When a scan finds nothing
+
+` cheatengine://docs/troubleshooting-scans ` · ` text/markdown `
+
+What to try when a value scan finds nothing or too much, or finds a value that reverts, will not freeze or moves: the Cheat Engine settings main inherits, emulator mapped memory and scan refusals.
+
+### Unity IL2CPP targets
+
+` cheatengine://docs/unity-il2cpp ` · ` text/markdown `
+
+Detecting IL2CPP, what CE's collector offers there and its host effects, method addresses, object and class layouts, statics, instance scans, offline dump offsets and when to stop.
+
+### Unreal Engine 4 and 5 targets
+
+` cheatengine://docs/unreal-engine ` · ` text/markdown `
+
+Unreal Engine 4 and 5: version detection, UE5 doubles, UObject, FName and object-array layouts, and tool recipes that find the name pool, GUObjectArray and GWorld; every offset is unverified per build.
+
+### Value scan strategy
+
+` cheatengine://docs/value-scans ` · ` text/markdown `
+
+Main versus named scanners, first and next scan comparisons, float precision and rounding, signed compares, narrowing, snapshots and sampling, one-shot value search, and verifying candidates.
+
+### Value types and data encodings
+
+` cheatengine://docs/value-types ` · ` text/markdown `
+
+How the scan, memory and record type vocabularies map, and how games store integers, floats, booleans, pointers, tagged engine values, strings and big-endian emulator data in memory.
+
+### Workflows and session rules
+
+` cheatengine://docs/workflows ` · ` text/markdown `
+
+Read first: scope, session start, ids, scanners, jobs, cleanup, gates, errors, live resources and the index of guided workflows.
+
+### x64 code injection essentials
+
+` cheatengine://docs/x64-injection ` · ` text/markdown `
+
+Registers, calling convention, flags, SSE floats, jcc encodings and same-length branch patches, jump sizes and nearby allocation, RIP-relative operands and whole-instruction patching for code injected into a game's function.
+
+### Cheat Engine instances
+
+` cheatengine://instances ` · ` application/json `
+
+The local Cheat Engine instances whose plugin is enabled and verified: ids, names, CE process IDs and plugin versions, like instance\_list. Never tokens or endpoints.
+
 
 ## Resource templates
 
-| Template | Title | Media type |
-| --- | --- | --- |
-| ` cheatengine://docs/workflows/{workflow} ` | Guided workflow body | ` text/markdown ` |
-| ` cheatengine://instances/{instanceId}/debugger ` | Debugger status | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/debugger/breakpoints{?limit} ` | Debugger breakpoints | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/disassembly/{address}{?count} ` | Disassembly | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/jobs ` | Retained jobs | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/memory/{address}{?size} ` | Memory bytes | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/modules/{module} ` | Module details | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/modules{?offset,limit} ` | Loaded modules | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/patches ` | Auto Assembler patches | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/pointer-maps ` | Pointer maps | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/pointer-scans ` | Pointer scans | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/pointer-scans/{scanName}/paths{?offset,limit} ` | Pointer paths | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/process ` | Current process | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/records/{recordId} ` | Address record | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/records{?offset,limit} ` | Address records | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/regions{?offset,limit} ` | Memory regions | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/resources ` | Retained resources | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/runtime ` | Runtime overview | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/scanners ` | Scanners | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/scanners/{scannerName} ` | Scanner status | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/speedhack ` | Speedhack state | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/structures/{structure}{?offset,limit} ` | Structure definition | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/structures{?offset,limit} ` | Structures | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/symbols{?offset,limit} ` | Registered symbols | ` application/json ` |
-| ` cheatengine://instances/{instanceId}/threads ` | Target threads | ` application/json ` |
+### Guided workflow body
+
+` cheatengine://docs/workflows/{workflow} ` · ` text/markdown `
+
+The steps, decisions, pitfalls and report format of one guided workflow; the prompt of the same name (with underscores) embeds this text.
+
+### Debugger status
+
+` cheatengine://instances/{instanceId}/debugger ` · ` application/json `
+
+Cheat Engine's debugger state: whether a debugger is attached and whether the target is broken, proven by its context. Its JSON is the structured result of debugger\_get\_status.
+
+### Debugger breakpoints
+
+` cheatengine://instances/{instanceId}/debugger/breakpoints{?limit} ` · ` application/json `
+
+The latest breakpoint snapshot explicitly prepared by debugger\_list\_breakpoints, including ownership observed at preparation: 256 by default or ?limit=.. from 1 to 1024. The snapshot expires after five seconds; run debugger\_list\_breakpoints before reading this resource. Its JSON is the structured result of debugger\_list\_breakpoints.
+
+### Disassembly
+
+` cheatengine://instances/{instanceId}/disassembly/{address}{?count} ` · ` application/json `
+
+The instructions of the attached target from one address forward: 20 by default or ?count=.. from 1 to 1024, with their bytes. The address is an address or Cheat Engine expression such as game.exe+1C0, percent-encoded where it contains /, ?, \# or &amp;. Its JSON is the structured result of code\_disassemble; use that tool to include preceding instructions.
+
+### Retained jobs
+
+` cheatengine://instances/{instanceId}/jobs ` · ` application/json `
+
+The running, stopping and completed jobs of this activation, kept until their TTL ends. Its JSON is the structured result of runtime\_list\_jobs.
+
+### Memory bytes
+
+` cheatengine://instances/{instanceId}/memory/{address}{?size} ` · ` application/json `
+
+The bytes at one address of the attached target, as spaced hexadecimal: valueType bytes, 256 bytes by default or ?size=.. from 1 to 16384. The address is an address or Cheat Engine expression such as game.exe+1C, percent-encoded where it contains /, ?, \# or &amp;. Its JSON is the structured result of memory\_read; use that tool for typed values and strings.
+
+### Module details
+
+` cheatengine://instances/{instanceId}/modules/{module} ` · ` application/json `
+
+The latest module details explicitly prepared for the attached target, by the exact module\_get selector or its canonical name: base, size, path, sections and PE header fields. The latest result expires after five seconds; run module\_get before reading this resource. Its JSON is the structured result of module\_get.
+
+### Loaded modules
+
+` cheatengine://instances/{instanceId}/modules{?offset,limit} ` · ` application/json `
+
+A page of the latest modules explicitly prepared for the attached target: 200 from offset 0 by default, or ?offset=..&amp;limit=.. in that order (limit 1 to 1000). The preparation expires after five seconds. Its JSON is the structured result of module\_list; run that tool without processId before reading this resource.
+
+### Auto Assembler patches
+
+` cheatengine://instances/{instanceId}/patches ` · ` application/json `
+
+The Auto Assembler patches this activation applied and still retains, which block a target change until released; read without any Cheat Engine call. Its JSON is the structured result of asm\_list\_patches.
+
+### Pointer maps
+
+` cheatengine://instances/{instanceId}/pointer-maps ` · ` application/json `
+
+The pointer maps of this activation with their capture progress, oldest first, read without any Cheat Engine call. Its JSON is the structured result of pointer\_list\_maps.
+
+### Pointer scans
+
+` cheatengine://instances/{instanceId}/pointer-scans ` · ` application/json `
+
+The pointer scans of this activation with their search progress and counts, oldest first, read without any Cheat Engine call. Its JSON is the structured result of pointer\_list\_scans.
+
+### Pointer paths
+
+` cheatengine://instances/{instanceId}/pointer-scans/{scanName}/paths{?offset,limit} ` · ` application/json `
+
+A page of the stored paths of one pointer scan, named in the percent-encoded path, fewest levels first: 100 from offset 0 by default, or ?offset=..&amp;limit=.. in that order (limit 1 to 500); read without any Cheat Engine call. Its JSON is the structured result of pointer\_list\_paths; use that tool for another order or a module filter.
+
+### Current process
+
+` cheatengine://instances/{instanceId}/process ` · ` application/json `
+
+The process currently selected in this Cheat Engine instance; isOpen=false is a normal unattached state. Its JSON is the structured result of process\_get\_current.
+
+### Address record
+
+` cheatengine://instances/{instanceId}/records/{recordId} ` · ` application/json `
+
+One address-list record by its current id, a non-negative decimal integer from records or a record tool. Ids expire when a table loads. Its JSON is the structured result of record\_get for that one id.
+
+### Address records
+
+` cheatengine://instances/{instanceId}/records{?offset,limit} ` · ` application/json `
+
+A page of the top-level address-list records in this Cheat Engine instance: 100 from offset 0 by default, or ?offset=..&amp;limit=.. in that order (limit 1 to 1000). Its JSON is the structured result of record\_list.
+
+### Memory regions
+
+` cheatengine://instances/{instanceId}/regions{?offset,limit} ` · ` application/json `
+
+A page of the attached target's committed memory regions in address order: 100 from offset 0 by default (fewer than the tool's 500), or ?offset=..&amp;limit=.. in that order (limit 1 to 2000). First run memory\_list\_regions explicitly; this resource reads its prepared snapshot and must be read within 5 seconds. Use that tool to filter by range, module, state, backing or protection.
+
+### Retained resources
+
+` cheatengine://instances/{instanceId}/resources ` · ` application/json `
+
+The activation-owned resources and orphaned Lua state that still hold Cheat Engine state and block a target change. Its JSON is the structured result of runtime\_list\_resources; release them with runtime\_release\_resources.
+
+### Runtime overview
+
+` cheatengine://instances/{instanceId}/runtime ` · ` application/json `
+
+The runtime overview of this Cheat Engine instance: host capabilities, the Mcp:Enable\* gates (runtime.gates), the current target and the retained resource and job counts. Its JSON is the structured result of runtime\_get\_overview.
+
+### Scanners
+
+` cheatengine://instances/{instanceId}/scanners ` · ` application/json `
+
+The state of main, Cheat Engine's visible scanner, and of every independent scanner of this activation. Its JSON is the structured result of scan\_list\_scanners.
+
+### Scanner status
+
+` cheatengine://instances/{instanceId}/scanners/{scannerName} ` · ` application/json `
+
+The state of one scanner: main or the percent-encoded name of an independent scanner. Its JSON is the structured result of scan\_get\_status.
+
+### Speedhack state
+
+` cheatengine://instances/{instanceId}/speedhack ` · ` application/json `
+
+Cheat Engine's last configured speedhack multiplier and whether its hook symbol exists; a speed other than 1 is a lasting host effect. Its JSON is the structured result of speedhack\_get\_state.
+
+### Structure definition
+
+` cheatengine://instances/{instanceId}/structures/{structure}{?offset,limit} ` · ` application/json `
+
+One structure by its case-sensitive, percent-encoded name, with a page of its elements ordered by offset: 256 from index 0 by default, or ?offset=..&amp;limit=.. in that order (limit 1 to 1024), in the concise format. Its JSON is the structured result of structure\_get; use that tool for the detailed format.
+
+### Structures
+
+` cheatengine://instances/{instanceId}/structures{?offset,limit} ` · ` application/json `
+
+A page of Cheat Engine's Structure Dissect definitions: 100 from offset 0 by default, or ?offset=..&amp;limit=.. in that order (limit 1 to 1000). Its JSON is the structured result of structure\_list; use that tool to filter by name.
+
+### Registered symbols
+
+` cheatengine://instances/{instanceId}/symbols{?offset,limit} ` · ` application/json `
+
+A page of the latest global registered-symbol copy explicitly prepared by symbol\_list\_registered, with ownedByMcp on those this activation can unregister: 200 from offset 0 by default, or ?offset=..&amp;limit=.. in that order (limit 1 to 1000). The copy expires after five seconds and contains at most 8192 symbols; that copy cap does not bound Cheat Engine's native enumeration. Run symbol\_list\_registered before reading this resource; use the tool to filter by name.
+
+### Target threads
+
+` cheatengine://instances/{instanceId}/threads ` · ` application/json `
+
+Up to 4096 thread ids of the attached target, marked truncated when Cheat Engine reports more. First run process\_list\_threads explicitly; this resource reads its prepared snapshot and must be read within 5 seconds.

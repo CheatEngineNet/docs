@@ -1,0 +1,46 @@
+---
+import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import ReferenceFilter from './ReferenceFilter.astro';
+
+const { id, sidebar, siteTitleHref } = Astro.locals.starlightRoute;
+const [key, section, slug] = id.split('/');
+const group = sidebar.find(entry => entry.type === 'group' && entry.label.toLowerCase() === key);
+const crumbs = [{ href: siteTitleHref, label: 'Docs' }];
+if (group && section) crumbs.push({ href: `/docs/${key}/`, label: group.label });
+if (slug && (section === 'tutorials' || section === 'reference')) {
+  crumbs.push({ href: `/docs/${key}/${section}/`, label: section === 'tutorials' ? 'Tutorials' : 'Reference' });
+}
+if (slug?.startsWith('tools-')) crumbs.push({ href: '/docs/mcp/reference/tools/', label: 'Tools' });
+
+const course = group?.type === 'group' && group.entries.find(item => item.type === 'group' && item.label === 'Tutorials');
+const lessons = course && course.type === 'group' ? course.entries.filter(item =>
+  item.type === 'link' && item.href !== `/docs/${key}/tutorials/`
+) : [];
+const position = lessons.findIndex(item => item.type === 'link' && item.isCurrent);
+---
+<nav aria-label="Breadcrumb" class="crumbs" data-pagefind-ignore data-section={section} data-leaf={slug}>
+  {crumbs.map(({ href, label }) => <a href={href}>{label}</a>)}
+  {position >= 0 && <span>Lesson {position + 1} of {lessons.length}</span>}
+</nav>
+<PageTitle />
+{section === 'reference' && (slug === 'tools' || slug === 'diagnostics') && <ReferenceFilter kind={slug} />}
+
+<script>
+  // Keep the active item visible even after opening a lesson from another page.
+  const pane = document.querySelector('#starlight__sidebar');
+  const current = pane?.querySelector('a[aria-current]');
+  if (current && pane) {
+    for (let group = current.closest('details'); group; group = group.parentElement?.closest('details') ?? null) {
+      group.open = true;
+    }
+    const reveal = () => {
+      const { top, bottom } = current.getBoundingClientRect();
+      const bounds = pane.getBoundingClientRect();
+      if (bottom > bounds.bottom || top < bounds.top) {
+        pane.scrollTop += top - bounds.top - pane.clientHeight / 3;
+      }
+    };
+    reveal();
+    pane.addEventListener('toggle', reveal);
+  }
+</script>

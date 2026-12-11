@@ -5,6 +5,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { XMLParser } from 'fast-xml-parser';
+import { usage } from './namespace-guides.mjs';
+import { families, effectNotes, sensitivePrompt } from './tool-guides.mjs';
+import { checkMcpExamples } from './check-mcp-examples.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values } = parseArgs({
@@ -24,7 +27,7 @@ const sourceUrl = (project, path) => 'https://github.com/CheatEngineNet/' + proj
 const releaseUrl = (project) => 'https://github.com/CheatEngineNet/' + project.repository + '/releases/tag/v' + project.version;
 const xmlParser = new XMLParser({ preserveOrder: true, ignoreAttributes: false, trimValues: false });
 const text = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;').replaceAll('|', '&#124;').replace(/([\\[\]*_#])/g, '\\$1').replace(/\s+/g, ' ').trim();
+  .replaceAll('>', '&gt;').replace(/([\\[\]*_#])/g, '\\$1').replaceAll('|', '&#124;').replaceAll('\x60', '&#96;').replace(/\s+/g, ' ').trim();
 const code = (value) => {
   const ticks = '\x60'.repeat(1 + Math.max(0, ...[...String(value).matchAll(/\x60+/g)].map((match) => match[0].length)));
   return ticks + ' ' + value + ' ' + ticks;
@@ -33,6 +36,7 @@ const fence = '\x60\x60\x60';
 
 function page(relative, title, description, body) {
   const file = join(docs, relative + '.md');
+  if (generated.has(file)) throw new Error('Duplicate reference route ' + relative);
   generated.add(file);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, [
@@ -63,31 +67,129 @@ function packageXml(project, assembly) {
   if (actual !== assembly) throw new Error('Unexpected assembly in ' + file + ': ' + actual);
   const docs = xml.find((node) => node.members)?.members ?? [];
   return docs.flatMap((node) => {
-    const summary = node.member?.find((entry) => entry.summary)?.summary;
     const id = node[':@']?.['@_name'];
-    return summary && id ? [{ id, summary: text(xmlText(summary)) }] : [];
+    if (!id) return [];
+    const section = (name) => node.member.filter((entry) => entry[name]);
+    const summary = text(xmlText(section('summary')[0]?.summary ?? []));
+    const notes = [];
+    for (const tag of ['typeparam', 'param', 'returns', 'exception', 'remarks']) {
+      for (const part of section(tag)) {
+        const label = part[':@']?.['@_name'] || part[':@']?.['@_cref']?.replace(/^T:/, '');
+        const paragraphs = part[tag].flatMap((node) => node.para ? ['\n\n', xmlText(node.para), '\n\n'] : [xmlText([node])])
+          .join('').split(/\n\s*\n/).map(text).filter(Boolean);
+        if (paragraphs.length) {
+          const title = label ? code(label) : tag === 'returns' ? '**Returns**' : '';
+          notes.push((title ? title + ' ' : '') + paragraphs.join('\n\n'));
+        }
+      }
+    }
+    return summary || notes.length ? [{ id, summary, notes }] : [];
   });
 }
 
 function publicSignatures(project, path) {
-  const entries = readSource(project, path).split(/\r?\n/).map((line) => line.trim())
+  // Both files are part of the tagged release. The delta also retires obsolete signatures.
+  const entries = [path, path.replace('.Shipped.', '.Unshipped.')].flatMap((file) => readSource(project, file).split(/\r?\n/))
+    .map((line) => line.trim())
     .filter((line) => line && !line.startsWith('#') && !line.startsWith('//'));
   const removed = new Set(entries.filter((line) => line.startsWith('*REMOVED*')).map((line) => line.slice(9).trim()));
-  return entries.filter((line) => !line.startsWith('*REMOVED*') && !removed.has(line));
+  return [...new Set(entries.filter((line) => !line.startsWith('*REMOVED*') && !removed.has(line)))];
 }
 
-function simpleName(signature) {
-  return signature
-    .replace(/^(?:\[[^\]]+\]\s*)+/, '')
-    .replace(/^~/, '')
-    .replace(/^(?:(?:static|virtual|override|abstract|sealed|new|required|readonly)\s+)+/, '')
-    .split(/ *->|\(/, 1)[0].trim()
-    .replace(/\.(?:get|set|init|add|remove)$/, '')
-    .replace(/<[^<>]+>/g, '');
+function groupSignatures(signatures, documentation) {
+  // Retain generic arity so LuaOptional and LuaOptional<T> have separate documentation.
+  const groups = new Map();
+  const members = new Map();
+  for (const signature of signatures) {
+    const declaration = signature.slice(signature.indexOf('CheatEngine.')).replace(/\.extension\([^)]+\)/, '');
+    const [left] = declaration.split(/ -> | = |\(/);
+    const name = left.replace(/\.(?:get|set|init|add|remove)$/, '')
+      .replace(/\.implicit operator .+$/, '.op_Implicit').replace(/\.explicit operator .+$/, '.op_Explicit');
+    const type = signature.includes(' -> ') ? name.slice(0, name.lastIndexOf('.')) : name;
+    const namespace = type.slice(0, type.lastIndexOf('.'));
+    const typeId = type.replace(/<([^>]+)>$/, (_, args) => '\x60' + args.split(',').length);
+    if (!groups.has(type)) {
+      groups.set(type, { namespace, typeId, lines: [], members: [] });
+    }
+    const group = groups.get(type);
+    group.lines.push(signature);
+    const member = name.slice(type.length).replace(/<[^>]+>$/, '');
+    members.set(typeId + (member === '.' + type.split('.').at(-1).split('<')[0] ? '.#ctor' : member), group);
+  }
+  for (const entry of documentation) {
+    const key = entry.id.slice(2).split('(', 1)[0].replace(/\x60\x60\d+$/, '');
+    const group = members.get(key);
+    if (!group) continue; // NuGet XML also documents internal implementation types.
+    if (entry.id.startsWith('T:')) group.overview = entry;
+    else group.members.push(entry);
+  }
+  const namespaces = new Map();
+  for (const [type, group] of [...groups].sort(([a], [b]) => a.localeCompare(b, 'en'))) {
+    if (!group.lines.some((line) => !line.includes(' -> '))) throw new Error('Unresolved type ' + type);
+    if (!namespaces.has(group.namespace)) namespaces.set(group.namespace, []);
+    namespaces.get(group.namespace).push({ type, ...group });
+  }
+  return namespaces;
 }
 
-function xmlName(id) {
-  return id.slice(2).split('(', 1)[0].replace(/\x60+\d+/g, '');
+function describeType({ type, typeId, namespace, lines, members, overview }, heading) {
+  const name = type.slice(namespace.length + 1);
+  const body = [heading + ' ' + code(name), ''];
+  if (overview?.summary) body.push(overview.summary, '');
+  if (overview?.notes.length) body.push('<details>', '<summary>Usage notes</summary>', '', ...overview.notes.flatMap((note) => [note, '']), '</details>', '');
+  if (lines.length > 16) body.push('<details>', '<summary>View all ' + lines.length + ' signatures</summary>', '');
+  body.push(fence + 'text wrap', ...lines, fence, '');
+  if (lines.length > 16) body.push('</details>', '');
+  for (const { id, summary, notes } of members) {
+    // XML identifies generic methods with two backticks. A three-backtick code span
+    // at the start of a line would look like a fenced block in Markdown.
+    const label = id.slice(typeId.length + 3).replace(/^#ctor/, name)
+      .replace(/^[^(]+/, (method) => method.replace(/\x60\x60(\d+)/, (_, n) =>
+        '<' + Array.from({ length: Number(n) }, (_, i) => 'T' + (i + 1)).join(', ') + '>'))
+      .replace(/\x60\x60(\d+)/g, (_, i) => 'T' + (Number(i) + 1))
+      .replace(/\x60(\d+)/g, (_, i) => 'TType' + (Number(i) + 1))
+      .replaceAll('{', '<').replaceAll('}', '>').replaceAll('@', '&')
+      .replace(/,(?! )/g, ', ');
+    body.push([code(label), summary].filter(Boolean).join(' '), '');
+    if (notes.length) {
+      body.push('<details>', '<summary>Contract details</summary>', '', ...notes.flatMap((note) => [note, '']), '</details>', '');
+    }
+  }
+  return body;
+}
+
+function generateAssembly(key, project, assembly, path, signatures, slug) {
+  const namespaces = groupSignatures(signatures, packageXml(project, assembly));
+  const split = ['CheatEngine.SDK.Engine', 'CheatEngine.SDK.Lua', 'CheatEngine.Client.Abstractions'].includes(assembly);
+  const base = key + '/reference/' + slug;
+  const body = [
+    assembly + ' in **' + project.version + '**. [API index](/docs/' + key + '/reference/) · [Tutorials](/docs/' + key + '/tutorials/) · [Release baseline](' + sourceUrl(project, path) + ') · [Release changes](' + sourceUrl(project, path.replace('.Shipped.', '.Unshipped.')) + ')',
+    '', '<span id="signatures"></span>', '',
+    'Look up a type below. The signatures show the full namespace and return type. Open the usage notes and contract details for the package’s guidance on arguments, results and failure cases where available.',
+    '', '<span id="member-descriptions"></span>', '',
+  ];
+  let count = 0;
+  for (const [namespace, types] of [...namespaces].sort(([a], [b]) => a.localeCompare(b, 'en'))) {
+    const guideKey = namespace.replace(/^CheatEngine\./, '').replace(/^Client\./, assembly.endsWith('.Fluent') ? 'Fluent.' : 'Client.');
+    const note = usage[guideKey];
+    if (!note) throw new Error('Add usage for ' + guideKey);
+    const contents = types.flatMap((type) => describeType(type, split ? '##' : '###'));
+    count += types.reduce((n, type) => n + type.members.length + Number(!!type.overview), 0);
+    if (split) {
+      const shortName = namespace.replace(/^CheatEngine\.(?:SDK\.\w+\.|Client\.?)/, '') || 'Client';
+      const target = base + '-' + shortName.toLowerCase().replaceAll('.', '-');
+      body.push('## ' + shortName, '', text(note), '',
+        '[' + code(namespace) + '](/docs/' + target + '/) · ' + types.length + (types.length === 1 ? ' type' : ' types'), '');
+      page(target, shortName + ' · ' + assembly.replace('CheatEngine.', '').replaceAll('.', ' '), note, [
+        '[All ' + assembly + ' namespaces](/docs/' + base + '/) · [Tutorials](/docs/' + key + '/tutorials/) · **' + project.version + '**',
+        '', text(note), '', 'Namespace ' + code(namespace), '', ...contents,
+      ]);
+    } else {
+      body.push('## ' + namespace, '', text(note), '', ...contents);
+    }
+  }
+  page(base, assembly.replace('CheatEngine.', '').replaceAll('.', ' '), 'Public signatures and descriptions for ' + assembly + '.', body);
+  return count;
 }
 
 const sdkApi = 'https://github.com/CheatEngineNet/CheatEngine.SDK/tree/' + projects.sdk.commit + '/exemples/api';
@@ -99,9 +201,11 @@ function generateDotnet(key) {
   if (!files.length) throw new Error('No public API baselines for ' + project.repository);
 
   const index = [
-    project.repository + ' **' + project.version + '** public API. The signatures come from the release’s shipped API baselines. Descriptions come from the corresponding NuGet XML documentation.',
+    project.repository + ' **' + project.version + '** public API. Each assembly combines the tagged Roslyn baseline and its additions and removals. Member descriptions, parameters, return values and remarks come from the matching NuGet XML where documented.',
     '',
-    'The signatures use Roslyn nullability notation. A trailing ' + code('!') + ' denotes a non-nullable reference.',
+    '[Work through the tutorials](/docs/' + key + '/tutorials/) · [Follow the source code](/docs/' + key + '/source/)',
+    '',
+    'The signatures use Roslyn notation. A trailing ' + code('!') + ' denotes a non-nullable reference. In the shorter XML member labels, ' + code('&') + ' means a by-reference parameter. ' + code('T1') + ' and ' + code('TType1') + ' indicate the first generic parameter of the method and declaring type respectively. Check the full signature for the exact C# modifiers and names.',
     '',
     '| Assembly | Public signatures |',
     '| --- | ---: |',
@@ -113,54 +217,108 @@ function generateDotnet(key) {
     const slug = assembly.toLowerCase().replaceAll('.', '-');
     const signatures = publicSignatures(project, path);
     if (!signatures.length) continue;
-    const names = new Set(signatures.map(simpleName));
-    const summaries = packageXml(project, assembly).filter(({ id, summary }) => {
-      const name = xmlName(id);
-      if (name.endsWith('.#ctor')) {
-        const type = name.slice(0, -6);
-        return summary && names.has(type + '.' + type.split('.').at(-1));
-      }
-      return summary && names.has(name);
-    });
-    descriptions += summaries.length;
+    descriptions += generateAssembly(key, project, assembly, path, signatures, slug);
     count += signatures.length;
     index.push('| [' + assembly + '](/docs/' + key + '/reference/' + slug + '/) | ' + signatures.length + ' |');
-    page(key + '/reference/' + slug, assembly, 'Public signatures and descriptions for ' + assembly + '.', [
-      assembly + ' in **' + project.version + '**. [Release API baseline](' + sourceUrl(project, path) + ')',
-      '',
-      '## Signatures', '', fence + 'text', ...signatures, fence, '',
-      ...(summaries.length ? [
-        '## Member descriptions', '', '| Member | Summary |', '| --- | --- |',
-        ...summaries.map(({ id, summary }) => '| ' + code(id.slice(2).replaceAll('|', '\\|')) + ' | ' + summary + ' |'),
-        '',
-      ] : []),
-    ]);
   }
   index.push(
     '', '[Compiler and analyzer diagnostics](/docs/' + key + '/reference/diagnostics/)',
     '', '[Release notes](' + releaseUrl(project) + ')',
   );
   if (key === 'sdk') index.push('', '[SDK API guides by feature](' + sdkApi + ')');
+  else index.push('', '[Client.Core](/docs/client/source/) implements the public contracts. It has no separate public signatures. See [packages](/docs/client/packages/) for the template, generator and umbrella package.');
   page(key + '/reference/index', key.toUpperCase() === 'SDK' ? 'SDK API reference' : 'Client API reference',
     'Published .NET API signatures, member documentation, and diagnostics.', index);
 
   const diagnosticPath = project.diagnostics;
-  const entries = new Map();
-  for (const line of readSource(project, diagnosticPath).split(/\r?\n/)) {
-    const [id, category, severity] = line.split('|').map((field) => field.trim());
-    if (/^(CESDK|CECLUA)\d+$/.test(id) && severity !== undefined) entries.set(id, { category, severity });
+  const rows = [];
+  if (key === 'sdk') {
+    for (const line of readSource(project, 'analyzers/docs/README.md').split(/\r?\n/)) {
+      const [, link, title, severity, fix] = line.split('|').map((field) => field.trim());
+      const id = link?.match(/^\[(CESDK\d+)\]/)?.[1];
+      if (!id) continue;
+      const linkUrl = sourceUrl(project, 'analyzers/docs/' + id + '.md');
+      rows.push('| [' + id + '](' + linkUrl + ') | ' + severity + ' | ' + title + ' | ' + (fix === 'None' ? 'See rule page' : fix) + ' |');
+    }
+    rows.push('| [CESDK9101](' + sourceUrl(project, 'src/CheatEngine.SDK/build/CheatEngine.SDK.targets') + ') | Error | Unsupported plugin architecture | Use an x64-compatible platform target. |');
+  } else {
+    for (const line of readSource(project, diagnosticPath).split(/\r?\n/)) {
+      const [id, , severity, notes] = line.split('|').map((field) => field.trim());
+      if (/^CECLUA\d+$/.test(id)) rows.push('| [' + id + '](' + sourceUrl(project, diagnosticPath) + ') | ' + severity + ' | ' + text(notes) + ' | [Generated Lua](/docs/client/tutorials/lua/) |');
+    }
+    const hosting = 'libs/CheatEngine.Client.Hosting/README.md';
+    for (const line of readSource(project, hosting).split(/\r?\n/)) {
+      const [, cell, severity, cause, fix] = line.split('|').map((field) => field.trim());
+      const id = cell?.match(/id="(CECLIENT\d+)"/)?.[1];
+      if (id) rows.push('| [' + id + '](' + sourceUrl(project, hosting) + '#' + id + ') | ' + severity + ' | ' + cause + ' | ' + fix + ' |');
+    }
+    const contracts = 'libs/CheatEngine.Client.Abstractions/README.md';
+    for (const [, id, feature] of readSource(project, contracts).matchAll(/^#### (CECLIENT5\d+): (.+)$/gm)) {
+      rows.push('| [' + id + '](' + sourceUrl(project, contracts) + '#' + id + ') | Experimental | ' + text(feature) + ' | Check the capability and qualification limits before adopting this API. |');
+    }
   }
-  if (!entries.size) throw new Error('No shipped diagnostics for ' + project.repository);
-  const diagnosticRows = [...entries].sort().map(([id, { category, severity }]) => {
-    const sourcePath = key === 'sdk' ? 'analyzers/docs/' + id + '.md' : diagnosticPath;
-    return '| [' + id + '](' + sourceUrl(project, sourcePath) + ') | ' + text(category) + ' | ' + text(severity) + ' |';
-  });
+  if (!rows.length) throw new Error('No diagnostics for ' + project.repository);
   page(key + '/reference/diagnostics', key === 'sdk' ? 'SDK diagnostics' : 'Client diagnostics',
-    'Shipped compiler diagnostics for ' + project.repository + '.', [
-      'The ' + project.version + ' release records the following diagnostics. [Shipped analyzer manifest](' + sourceUrl(project, diagnosticPath) + ')',
-      '', '| Diagnostic | Category | Severity |', '| --- | --- | --- |', ...diagnosticRows,
+    'Compiler, analyzer and build diagnostics for ' + project.repository + '.', [
+      'Find the code in your build output, open its source link for details and rebuild after correcting the cause. The rows cover **' + project.version + '**.',
+      '', key === 'sdk' ? 'The CESDK3xxx rules apply to the SDK’s own Engine specifications. For a plugin build, start with [build tools and troubleshooting](/docs/sdk/tutorials/build/).'
+        : 'CECLUA rules cover generated bindings. CECLIENT includes the Hosting build checks and experimental contracts. See [SDK diagnostics](/docs/sdk/reference/diagnostics/) for the shared entry point and SDK bindings.',
+      '', '| Code | Severity | Meaning | Next step |', '| --- | --- | --- | --- |', ...rows,
     ]);
-  console.log(project.repository + ' ' + project.version + ': ' + count + ' signatures, ' + descriptions + ' XML summaries, ' + entries.size + ' diagnostics');
+  console.log(project.repository + ' ' + project.version + ': ' + count + ' signatures, ' + descriptions + ' XML members, ' + rows.length + ' diagnostics');
+}
+
+function fieldRows(root, node = root, prefix = '') {
+  const rows = [];
+  for (const [key, spec] of Object.entries(node.properties ?? {})) {
+    const path = prefix + key;
+    const schema = spec.$ref ? spec.$ref.slice(2).split('/').reduce((value, part) => value[part], root) : spec;
+    const items = schema.items ?? schema.additionalProperties;
+    const type = schema.type + (items ? ' of ' + (items.type ?? 'objects') : '') + (schema.format ? ' (' + schema.format + ')' : '');
+    const detail = [
+      text(spec.description ?? schema.description),
+      schema.enum && 'Choices include ' + schema.enum.map(code).join(', ') + '.',
+      Object.hasOwn(schema, 'default') && schema.default !== null && 'Default ' + code(JSON.stringify(schema.default)) + '.',
+    ].filter(Boolean).join(' ');
+    rows.push('| ' + code(path) + ' | ' + type + (node.required?.includes(key) ? ' · required' : '') + ' | ' + detail + ' |');
+    const child = items ?? schema;
+    if (child.$ref) {
+      const target = child.$ref.slice(2).split('/').reduce((value, part) => value[part], root);
+      rows.push(...fieldRows(root, target, path + '[].'));
+    } else {
+      rows.push(...fieldRows(root, child, path + (items ? '[].' : '.')));
+    }
+  }
+  return rows;
+}
+
+function toolDetails(tool, conditional) {
+  const meta = tool._meta ?? {};
+  const flags = tool.annotations;
+  const facts = [
+    flags.readOnlyHint ? 'Read-only' : 'May modify state',
+    flags.destructiveHint && 'Potentially destructive', flags.openWorldHint && 'Open world',
+    flags.idempotentHint && 'Idempotent hint', code(meta['cheatengine/dispatchClass'] ?? 'gateway'),
+  ].filter(Boolean);
+  const body = ['## ' + tool.name, '', '**' + text(tool.title) + '**', '', facts.join(' · '), ''];
+  const required = meta['cheatengine/requires'];
+  if (required?.length) body.push('Required capability ' + required.map(code).join(', ') + '.', '');
+  if (conditional) body.push('Additional checks can apply depending on inputs or state (' + conditional + ').', '');
+  if (effectNotes[tool.name]) {
+    body.push(effectNotes[tool.name], '',
+      '**Result fields** ' + Object.keys(tool.outputSchema.properties).map(code).join(', ') + '.', '');
+    return body;
+  }
+  body.push(text(tool.description), '');
+  for (const [label, schema] of [['Arguments', tool.inputSchema], ['Successful result', tool.outputSchema]]) {
+    const rows = fieldRows(schema);
+    if (!rows.length) {
+      body.push('**' + label + '** Empty object.', '');
+      continue;
+    }
+    body.push('<details>', '<summary>' + label + '</summary>', '', '| Field | Type | Meaning |', '| --- | --- | --- |', ...rows, '', '</details>', '');
+  }
+  return body;
 }
 
 function generateMcp() {
@@ -170,17 +328,39 @@ function generateMcp() {
   const resourcesPath = golden + 'gateway-resources.json';
   const promptsPath = golden + 'gateway-prompts.json';
   const tools = JSON.parse(readSource(project, toolsPath));
+  const names = new Set(tools.map((tool) => tool.name));
+  if (names.size !== tools.length) throw new Error('Duplicate MCP tools');
+  for (const name of Object.keys(effectNotes)) {
+    if (!names.has(name)) throw new Error('Review obsolete tool guidance for ' + name);
+  }
   const { resources, resourceTemplates } = JSON.parse(readSource(project, resourcesPath));
   const prompts = JSON.parse(readSource(project, promptsPath));
+  checkMcpExamples(join(docs, 'mcp'), tools, prompts, resources, resourceTemplates);
   const initialization = JSON.parse(readSource(project, golden + 'gateway-initialize.json'));
+  const gates = { AA: 'Auto Assembler', KA: 'kernel access', TCE: 'target code execution', UL: 'unsafe Lua' };
+  const conditional = new Map();
+  const toolMap = readSource(project, 'srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/tool-map.md');
+  for (const [, name, codes] of toolMap.matchAll(/^\| \x60(\w+)\x60 \| [^|\n]*→([A-Z/]+)/gm)) {
+    conditional.set(name, codes.split('/').map((id) => gates[id] ?? id).join(', '));
+  }
   const tables = new Map();
   for (const tool of tools) {
     const group = tool.name.split('_', 1)[0];
-    const row = '| ' + code(tool.name) + ' | ' + text(tool.title) + ' | ' +
+    const row = '| [' + code(tool.name) + '](/docs/mcp/reference/tools-' + group + '/#' + tool.name + ') | ' + text(tool.title) + ' | ' +
       (tool.annotations?.readOnlyHint ? 'Read-only' : 'May modify state') + ' | ' +
       code(tool._meta?.['cheatengine/dispatchClass'] ?? 'gateway') + ' |';
     if (!tables.has(group)) tables.set(group, []);
     tables.get(group).push(row);
+  }
+  for (const group of tables.keys()) {
+    const [label, lesson, guidance] = families[group];
+    const entries = tools.filter((tool) => tool.name.startsWith(group + '_'));
+    page('mcp/reference/tools-' + group, label + ' · MCP tools', guidance, [
+      '[All tools](/docs/mcp/reference/tools/#' + group + ') · [Related lesson](/docs/mcp/tutorials/' + lesson + '/) · [Routing and capabilities](/docs/mcp/architecture/) · **' + project.version + '**',
+      '', guidance, '',
+      'Check the connected gateway’s ' + code('tools/list') + ' schema before a call. Fields marked required must be present. Other fields can depend on earlier choices. Brackets in a field path identify array elements. [Review effects and recovery](/docs/mcp/tutorials/cleanup/).',
+      '', ...entries.flatMap((tool) => toolDetails(tool, conditional.get(tool.name))),
+    ]);
   }
   const sources = (file) => '[Release contract snapshot](' + sourceUrl(project, file) + ')';
   const reference = [
@@ -192,29 +372,43 @@ function generateMcp() {
     '| [Resource templates](/docs/mcp/reference/resources/#resource-templates) | ' + resourceTemplates.length + ' |',
     '| [Prompts](/docs/mcp/reference/prompts/) | ' + prompts.length + ' |',
     '',
-    '[Gateway architecture](/docs/mcp/architecture/) · [Release notes](' + releaseUrl(project) + ')',
+    '[Hands-on tutorials](/docs/mcp/tutorials/) · [Gateway architecture](/docs/mcp/architecture/) · [Release notes](' + releaseUrl(project) + ')',
   ];
   page('mcp/reference/index', 'MCP gateway reference', 'Available tools, resources, and prompts for the released gateway.', reference);
   page('mcp/reference/tools', 'MCP tools', 'Gateway tool names, descriptions, and annotations by tool family.', [
+    'Choose a tool to see its purpose, effects and contract. The [tutorials](/docs/mcp/tutorials/) use a disposable local program.',
+    '', '<details>', '<summary>How to read the tool list</summary>', '',
     'The gateway advertises **' + tools.length + '** tools. The connected gateway’s ' + code('tools/list') +
       ' schema defines arguments, result shapes, and annotations. ' + sources(toolsPath),
-    '', ...[...tables].sort(([left], [right]) => left.localeCompare(right)).flatMap(([group, rows]) => [
+    '', 'The effect hint summarizes the tool annotation. Read-only calls can still use resources or take time. High-impact operations focus on capabilities, result fields and recovery.',
+    '', 'For routed calls, get a current ' + code('instanceId') + ' from ' + code('instance_list') + '. A short call can still fail. A host scan or blocking native call can keep the UI busy, and a call marked ' + code('may_prompt') + ' can require operator interaction. On error check ' + code('hostEffect') + ' before considering a retry. [Recovery guide](/docs/mcp/tutorials/cleanup/)',
+    '', '</details>', '',
+    ...[...tables].sort(([left], [right]) => left.localeCompare(right)).flatMap(([group, rows]) => [
       '## ' + group, '', '| Tool | Purpose | Effect hint | Dispatch |', '| --- | --- | --- | --- |', ...rows, '',
     ]),
   ]);
-  const resourceRows = (items) => items.map((item) => '| ' + code(item.uri ?? item.uriTemplate) + ' | ' +
-    text(item.title || item.name) + ' | ' + code(item.mimeType ?? 'unspecified') + ' |');
+  const resourceRows = (items) => items.flatMap((item) => [
+    '### ' + text(item.title || item.name), '', code(item.uri ?? item.uriTemplate) + ' · ' + code(item.mimeType ?? 'unspecified'), '',
+    text(item.description), '',
+  ]);
   page('mcp/reference/resources', 'MCP resources', 'Resource URIs and templates advertised by the released gateway.', [
     'Resource and template names are based on the ' + project.version + ' gateway contract. ' + sources(resourcesPath),
-    '', '## Resource URIs', '', '| URI | Title | Media type |', '| --- | --- | --- |', ...resourceRows(resources),
-    '', '## Resource templates', '', '| Template | Title | Media type |', '| --- | --- | --- |', ...resourceRows(resourceTemplates),
+    '', 'Use ' + code('resources/read') + ' with the URI. Fixed knowledge documents work without an active plugin. For templates, expand path variables and include only the query values you need. Some live views require a recently prepared tool result. [Try a resource read](/docs/mcp/tutorials/lab-resources/)',
+    '', '## Resource URIs', '', ...resourceRows(resources),
+    '', '## Resource templates', '', ...resourceRows(resourceTemplates),
   ]);
   page('mcp/reference/prompts', 'MCP prompts', 'Named prompts available through the released gateway.', [
     'The gateway advertises **' + prompts.length + '** named prompts. ' + sources(promptsPath),
-    '', '| Prompt | Title |', '| --- | --- |',
-    ...prompts.map((prompt) => '| ' + code(prompt.name) + ' | ' + text(prompt.title || prompt.name) + ' |'),
+    '', 'Use ' + code('prompts/get') + ' with the name and a map of string arguments. Review the returned guidance before taking action. A prompt request does not execute tools. [Try a prompt](/docs/mcp/tutorials/lab-resources/)',
+    '', ...prompts.flatMap((prompt) => [
+      '## ' + prompt.name, '', '**' + text(prompt.title || prompt.name) + '**', '',
+      ...(sensitivePrompt.test(prompt.name)
+        ? ['This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.', '']
+        : [text(prompt.description), '', ...(prompt.arguments?.length
+          ? ['| Argument | Required | Meaning |', '| --- | --- | --- |', ...prompt.arguments.map((arg) => '| ' + code(arg.name) + ' | ' + (arg.required ? 'Yes' : 'No') + ' | ' + text(arg.description) + ' |'), '']
+          : ['No arguments.', ''])]),
+    ]),
   ]);
-  if (new Set(tools.map((tool) => tool.name)).size !== tools.length) throw new Error('Duplicate MCP tools');
   console.log(project.repository + ' ' + project.version + ': ' + tools.length + ' tools, ' + resources.length +
     ' resources, ' + resourceTemplates.length + ' templates, ' + prompts.length + ' prompts');
 }

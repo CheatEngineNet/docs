@@ -1,0 +1,86 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+interface Props { kind: 'tools' | 'diagnostics' }
+const { kind } = Astro.props;
+const label = kind === 'tools' ? 'Filter tools by name, purpose, effect or dispatch' : 'Filter diagnostics by code or message';
+---
+
+<div class="reference-filter print:hidden" hidden data-pagefind-ignore>
+  <label>
+    <Icon name="magnifier" size="1.125rem" />
+    <input type="search" aria-label={label} placeholder={kind === 'tools' ? 'Filter tools' : 'Filter diagnostics'} />
+  </label>
+  <output aria-live="polite"></output>
+</div>
+
+<script>
+  const filter = document.querySelector<HTMLElement>('.reference-filter');
+  const input = filter?.querySelector('input');
+  const output = filter?.querySelector('output');
+  if (filter && input && output) {
+    const groups = Array.from(document.querySelectorAll<HTMLTableElement>('.sl-markdown-content > table'), table => {
+      const heading = table.previousElementSibling;
+      const title = heading?.querySelector('h2');
+      const links = title ? document.querySelectorAll<HTMLAnchorElement>(`.right-sidebar a[href="#${CSS.escape(title.id)}"]`) : [];
+      const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr'), row => ({
+        row, text: Array.from(row.cells, cell => cell.textContent).join(' ').toLowerCase(),
+      }));
+      return { table, heading, title, links, rows };
+    });
+    const total = groups.reduce((count, group) => count + group.rows.length, 0);
+    const apply = () => {
+      const terms = input.value.toLowerCase().trim().split(/\s+/);
+      let shown = 0;
+      for (const { table, heading, title, links, rows } of groups) {
+        const before = shown;
+        for (const { row, text } of rows) {
+          row.hidden = !terms.every(term => text.includes(term));
+          if (!row.hidden) shown++;
+        }
+        table.hidden = shown === before;
+        if (title && heading instanceof HTMLElement) heading.hidden = table.hidden;
+        for (const link of links) link.hidden = table.hidden;
+      }
+      output.textContent = shown ? `${shown} of ${total}` : 'No matches. Try a shorter search.';
+    };
+    if (total) {
+      filter.hidden = false;
+      input.addEventListener('input', apply);
+      window.addEventListener('pageshow', apply);
+      apply();
+    }
+  }
+</script>
+
+<style>
+  .reference-filter:not([hidden]), label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .reference-filter { flex-wrap: wrap; color: var(--sl-color-gray-3); font-size: 0.875rem; }
+  label {
+    flex: 1 1 13rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.5rem;
+    background: var(--docs-surface);
+    border: 1px solid var(--sl-color-gray-5);
+  }
+  label:focus-within { outline: 2px solid var(--docs-focus); }
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    background: none;
+    outline: none;
+    border: 0;
+    color: var(--sl-color-white);
+    font-size: 1rem;
+  }
+  input::placeholder { color: var(--sl-color-gray-3); }
+  output { font-variant-numeric: tabular-nums; }
+  @media (forced-colors: active) {
+    input:focus { outline: auto; }
+  }
+</style>

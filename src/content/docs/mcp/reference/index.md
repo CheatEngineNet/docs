@@ -15,4 +15,4 @@ CheatEngine.Mcp **2.0.0** advertises MCP protocol ` 2025-06-18 `.
 | [Resource templates](/docs/mcp/reference/resources/#resource-templates) | 25 |
 | [Prompts](/docs/mcp/reference/prompts/) | 43 |
 
-[Gateway architecture](/docs/mcp/architecture/) · [Release notes](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0)
+[Hands-on tutorials](/docs/mcp/tutorials/) · [Gateway architecture](/docs/mcp/architecture/) · [Release notes](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0)

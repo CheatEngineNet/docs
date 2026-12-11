@@ -1,0 +1,69 @@
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const docs = join(root, 'src', 'content', 'docs');
+const build = join(root, '.cache', 'tutorials');
+const pins = JSON.parse(readFileSync(join(root, 'upstream.json'), 'utf8'));
+const projects = [];
+for (const key of ['sdk', 'client']) {
+  for (const page of ['getting-started.md', ...globSync('tutorials/*.md', { cwd: join(docs, key) })]) {
+    const markdown = readFileSync(join(docs, key, page), 'utf8');
+    let index = 0;
+    for (const [, source] of markdown.matchAll(/^\x60{3}csharp[^\n]*\n([\s\S]*?)^\x60{3}/gm)) {
+      if (!source.includes('[CheatEnginePlugin(')) continue;
+      const name = key + '-' + basename(page, '.md') + '-' + ++index;
+      const directory = join(build, name);
+      mkdirSync(directory, { recursive: true });
+      const project = name + '.csproj';
+      writeFileSync(join(directory, 'Plugin.cs'), source);
+      writeFileSync(join(directory, project), [
+        '<Project Sdk="Microsoft.NET.Sdk">',
+        '  <PropertyGroup>',
+        '    <TargetFramework>net10.0</TargetFramework>',
+        '    <LangVersion>14.0</LangVersion>',
+        '    <Nullable>enable</Nullable>',
+        '    <ImplicitUsings>enable</ImplicitUsings>',
+        '    <PlatformTarget>x64</PlatformTarget>',
+        '    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>',
+        key === 'client' && '    <CheatEngineClientPluginProject>true</CheatEngineClientPluginProject>',
+        '  </PropertyGroup>',
+        '  <ItemGroup>',
+        '    <PackageReference Include="CheatEngine.SDK" Version="[' + pins.sdk.version + ']" />',
+        key === 'client' && '    <PackageReference Include="CheatEngine.Client" Version="[' + pins.client.version + ']" />',
+        key === 'client' && '    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />',
+        '  </ItemGroup>',
+        '</Project>',
+      ].filter(Boolean).join('\n'));
+      projects.push('  <Project Path="' + name + '/' + project + '" />');
+    }
+    if (!index && page === 'getting-started.md') throw new Error('Missing ' + key + ' quickstart plugin');
+  }
+}
+const counter = join(build, 'MyDemo');
+mkdirSync(counter, { recursive: true });
+const program = readFileSync(join(docs, 'learn.md'), 'utf8').match(/^\x60{3}csharp\r?\n([\s\S]*?)^\x60{3}/m);
+assert.ok(program, 'Missing practice counter');
+writeFileSync(join(counter, 'Program.cs'), program[1]);
+writeFileSync(join(counter, 'MyDemo.csproj'), [
+  '<Project Sdk="Microsoft.NET.Sdk">',
+  '  <PropertyGroup>',
+  '    <OutputType>Exe</OutputType>',
+  '    <TargetFramework>net10.0</TargetFramework>',
+  '    <ImplicitUsings>enable</ImplicitUsings>',
+  '    <Nullable>enable</Nullable>',
+  '  </PropertyGroup>',
+  '</Project>',
+].join('\n'));
+writeFileSync(join(build, 'Tutorials.slnx'), ['<Solution>', ...projects, '  <Project Path="MyDemo/MyDemo.csproj" />', '</Solution>'].join('\n'));
+execFileSync('dotnet', ['build', 'Tutorials.slnx', '-c', 'Release', '--nologo', '-warnaserror'], {
+  cwd: build, stdio: 'inherit',
+});
+const output = execFileSync('dotnet', [join(counter, 'bin', 'Release', 'net10.0', 'MyDemo.dll')], {
+  input: '\nq\n', timeout: 10000, encoding: 'utf8',
+});
+assert.deepEqual(output.match(/Counter = \d+/g), ['Counter = 100', 'Counter = 101']);
+console.log('Compiled ' + projects.length + ' plugins and ran the counter from 100 to 101. No Cheat Engine host was started.');

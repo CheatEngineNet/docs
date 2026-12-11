@@ -8,47 +8,14 @@ hero:
     file: ../../assets/cheatenginenet.png
     alt: ""
   actions:
-    - text: Choose a project
-      link: "#projects"
+    - text: Explore tutorials
+      link: /docs/learn/
       icon: right-arrow
-    - text: Check compatibility
+    - text: Compatibility
       link: /docs/compatibility/
-      variant: minimal
+      variant: secondary
 ---
 
-## Projects
+import Projects from '../../components/Projects.astro';
 
-<ul class="project-list">
-  <li>
-    <div>
-      <h3 class="project-name"><a href="/docs/sdk/">SDK</a></h3>
-      <p>Host a C# plugin, register Lua exports, and work with the Cheat Engine host APIs.</p>
-    </div>
-    <div class="project-links">
-      <a href="/docs/sdk/getting-started/" aria-label="SDK quickstart">Quickstart</a>
-      <a href="/docs/sdk/reference/" aria-label="SDK API reference">API reference</a>
-    </div>
-  </li>
-  <li>
-    <div>
-      <h3 class="project-name"><a href="/docs/client/">Client</a></h3>
-      <p>Build on the SDK with typed APIs, dependency injection, and activation-scoped services.</p>
-    </div>
-    <div class="project-links">
-      <a href="/docs/client/getting-started/" aria-label="Client quickstart">Quickstart</a>
-      <a href="/docs/client/reference/" aria-label="Client API reference">API reference</a>
-    </div>
-  </li>
-  <li>
-    <div>
-      <h3 class="project-name"><a href="/docs/mcp/">MCP</a></h3>
-      <p>Install the plugin and gateway, configure an MCP client, and browse the available interfaces.</p>
-    </div>
-    <div class="project-links">
-      <a href="/docs/mcp/getting-started/" aria-label="MCP quickstart">Quickstart</a>
-      <a href="/docs/mcp/reference/" aria-label="MCP gateway reference">Gateway reference</a>
-    </div>
-  </li>
-</ul>
-
-[See the release versions and upstream notes.](/docs/releases/)
+<Projects />

@@ -10,6 +10,8 @@ These docs cover **SDK 2.0.2** on Windows x64. For activation-scoped, higher-lev
 | If you want to… | Start here |
 | --- | --- |
 | Build and load a small plugin | [First plugin](/docs/sdk/getting-started/) |
+| Work through examples, one feature at a time | [SDK tutorials](/docs/sdk/tutorials/) |
+| Trace a plugin call from generated code to the host | [SDK source tour](/docs/sdk/source/) |
 | See which libraries and build tools ship | [Package contents](/docs/sdk/packages/) |
 | Work with host objects, threads, and plugin resources | [Plugin development guide](/docs/sdk/guides/) |
 | Look up public SDK types and members | [SDK API reference](/docs/sdk/reference/) |

@@ -4,6 +4,8 @@ Documentation for [CheatEngine.SDK](https://github.com/CheatEngineNet/CheatEngin
 
 The site uses the [CheatEngineNet organization icon](https://github.com/CheatEngineNet/.github/blob/main/profile/assets/CheatEngineNet.png) in its header, home page, and favicon.
 
+The [learning paths](src/content/docs/learn.md) connect three courses. Start in [SDK](src/content/docs/sdk/tutorials/index.md), [Client](src/content/docs/client/tutorials/index.md) or [MCP](src/content/docs/mcp/tutorials/index.md). Each project also has a source tour explaining how to follow a call through the implementation and tests.
+
 ## Local development
 
 Use the Node version in `.node-version`. The site uses Astro 7.5 and Starlight.
@@ -23,6 +25,13 @@ npm run verify:site
 npm run preview
 ```
 
+## Add or check a lesson
+
+1. Put the Markdown file in the project’s `tutorials/` directory, give it a title, description and `sidebar.order`, then link it from the course index. Use site paths under `/docs/`. The sidebar picks up the file automatically.
+2. Keep complete plugin examples in `csharp` fences with one attributed plugin per block. In a trusted checkout on Windows x64, run `npm run check:examples` with a .NET SDK that targets .NET 10 and supports C# 14. It creates separate projects under `.cache/tutorials/`, compiles the quickstarts and lessons with warnings as errors, and runs the standalone practice counter with test input. It never loads a plugin or starts Cheat Engine.
+3. Use `json` fences for MCP request parameters in the course and source tour. The reference sync checks tool names, required fields, parameter types, enum values, prompt arguments and resource paths against the pinned gateway catalogs. Runtime limits, host effects, actual values and live responses still need separate testing.
+4. Run the normal site checks. The production build and link verifier need only the checked-in pages and Node dependencies. Example compilation and upstream synchronization are separate local checks.
+
 ## Update for a release
 
 1. Update the version and release commit in `upstream.json`. Fetch the tag in the corresponding upstream checkout.
@@ -30,7 +39,9 @@ npm run preview
 3. Generate the references. With the three upstream repositories and this project checked out side by side, use `npm run sync:reference`. Pass `-- --sources C:/Coding --packages path/to/nuget/packages` to select another parent directory or NuGet cache.
 4. Review the reference diff and version labels. Update the guides, compatibility table, and release notes links. Verify the setup examples against the new packages, then run the checks above.
 
-The generator checks the release tags against the pinned commits. It pairs public .NET signatures with shipped XML summaries, and it builds the MCP catalogs from the gateway contract snapshots. The reference pages are checked into Git so the site can build without separate source checkouts or NuGet credentials.
+The generator checks the release tags against the pinned commits. For each .NET library it combines the tagged `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` files, applies removal records, groups the result by namespace and type, and pairs the public surface with the package XML. The SDK release includes public APIs in the delta file. Check both files even for a stable release.
+
+Edit namespace introductions in `scripts/namespace-guides.mjs` and MCP family guidance in `scripts/tool-guides.mjs`. Review new families, capability checks and effect notes alongside the gateway snapshots. Pages under each project’s `reference/` directory are regenerated and checked into Git so the site builds without separate source checkouts or NuGet credentials.
 
 GitHub Actions runs the checks on pull requests and publishes successful builds from `main` to GitHub Pages.
 

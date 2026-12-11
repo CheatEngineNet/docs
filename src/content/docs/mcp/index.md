@@ -10,6 +10,8 @@ One gateway can discover several instances, so each routed call identifies the o
 ## Start here
 
 - [Install and connect](/docs/mcp/getting-started/) to set up the released bundle and verify the connection with read-only checks.
+- [MCP tutorials](/docs/mcp/tutorials/) walk through requests, results and recovery in a local session.
+- [MCP source tour](/docs/mcp/source/) follows a call through the gateway, hosting layer and plugin.
 - [Architecture and configuration](/docs/mcp/architecture/) explains routing, settings, and what survives a plugin restart.
 - [MCP reference](/docs/mcp/reference/) lists the gateway tools, resources, and prompts for this release.
 - [Troubleshooting](/docs/mcp/troubleshooting/) covers startup issues, missing instances, and call failures.

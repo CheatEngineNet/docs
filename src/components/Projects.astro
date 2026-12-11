@@ -1,0 +1,136 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import releases from '../../upstream.json';
+
+const projects = [
+  {
+    key: 'sdk', label: 'SDK',
+    description: 'Host a C# plugin, register Lua exports, and work directly with the Cheat Engine APIs.',
+    icon: 'M8 6 2 12l6 6M16 6l6 6-6 6M14 3l-4 18',
+  },
+  {
+    key: 'client', label: 'Client',
+    description: 'Build on the SDK with typed APIs, dependency injection, and services that follow the plugin lifecycle.',
+    icon: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  },
+  {
+    key: 'mcp', label: 'MCP',
+    description: 'Connect an MCP application to the local gateway and explore tools, resources, and prompts.',
+    icon: 'M5 8v8m14-8v8M8 5h8M8 19h8M5 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM19 22a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM19 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM5 22a3 3 0 1 1 0-6 3 3 0 1 1 0 6Z',
+  },
+] as const;
+---
+
+<section class="projects not-content" aria-labelledby="projects">
+  <div class="directory">
+    <h2 id="projects">Choose a project</h2>
+    <a href="/docs/releases/">Release notes <Icon name="right-arrow" /></a>
+  </div>
+  <ul>
+    {projects.map(({ key, label, description, icon }) => (
+      <li>
+        <svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d={icon} />
+        </svg>
+        <div>
+          <h3>
+            <a href={`/docs/${key}/`}>{label}</a>
+            <span>v{releases[key].version}</span>
+          </h3>
+          <p>{description}</p>
+        </div>
+        <nav aria-label={label}>
+          <a href={`/docs/${key}/getting-started/`}>Quickstart <Icon name="right-arrow" /></a>
+          <a href={`/docs/${key}/tutorials/`}>Tutorials</a>
+          <a href={`/docs/${key}/reference/`}>{key === 'mcp' ? 'Gateway' : 'API'} reference</a>
+        </nav>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .directory, nav, a, h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .directory {
+    justify-content: space-between;
+    padding-block-end: 0.75rem;
+  }
+  h2, h3 a {
+    color: var(--sl-color-white);
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  h3 span {
+    align-self: center;
+    color: var(--sl-color-gray-3);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: 0.25rem;
+  }
+  ul { padding: 0; list-style: none; }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding-block: 1rem;
+    border-block-start: 1px solid var(--sl-color-hairline);
+  }
+  li:last-child { border-block-end: 1px solid var(--sl-color-hairline); }
+  p {
+    margin-top: 0.35rem;
+    max-width: 53ch;
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+  .symbol {
+    width: 1.6rem;
+    margin-top: 0.2rem;
+    color: var(--sl-color-text-accent);
+  }
+  nav {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 0 clamp(0.9rem, 2vw, 1.75rem);
+  }
+  a {
+    text-decoration: none;
+    color: var(--sl-color-gray-1);
+    font-size: 0.9375rem;
+    font-weight: 550;
+    min-height: 2.75rem;
+  }
+  h3 a { min-height: auto; }
+  nav a:first-child, .directory a { color: var(--sl-color-text-accent); }
+  a:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @media (min-width: 55rem) {
+    li {
+      grid-template-columns: auto minmax(0, 1fr) max-content;
+      column-gap: 1.35rem;
+    }
+    nav { grid-column: 3; align-self: center; }
+    nav a:last-child { min-width: 8.2rem; }
+  }
+  @media (max-width: 34rem) {
+    li { padding-block: 1rem 0.65rem; gap: 0.45rem 0.75rem; }
+    .symbol { width: 1.3rem; }
+    a { font-size: 0.875rem; gap: 0.25rem; }
+    p { font-size: 0.9375rem; }
+    nav { padding-inline-start: 2.05rem; }
+  }
+  @media (max-width: 24rem) {
+    nav { padding-inline-start: 0; gap: 0 0.6rem; }
+    a { font-size: 0.81rem; }
+  }
+</style>

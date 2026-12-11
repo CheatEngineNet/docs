@@ -1,0 +1,16 @@
+---
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+
+const { id, hasSidebar } = Astro.locals.starlightRoute;
+const sections = ['Tutorials', 'SDK', 'Client', 'MCP'];
+---
+
+<SiteTitle />
+<nav class="sections print:hidden" aria-label="Documentation sections">
+  {sections.map(label => {
+    const slug = label === 'Tutorials' ? 'learn' : label.toLowerCase();
+    return <a href={`/docs/${slug}/`} aria-current={id.split('/')[0] === slug ? 'location' : undefined}>{label}</a>;
+  })}
+</nav>
+{!hasSidebar && <div class="mobile-theme md:sl-hidden print:hidden"><ThemeSelect /></div>}

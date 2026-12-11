@@ -8,48 +8,448 @@ editUrl: false
 
 The gateway advertises **43** named prompts. [Release contract snapshot](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/75fd4328dc08253d1cb6a907dd5c8757b530a060/tests/CheatEngine.Mcp.Tests/Contract/Golden/gateway-prompts.json)
 
-| Prompt | Title |
-| --- | --- |
-| ` aob_injection ` | Write an AOB code injection |
-| ` attach_and_orient ` | Attach to a target and get oriented |
-| ` build_robust_table ` | Build a robust cheat table |
-| ` call_game_function ` | Call a game function once |
-| ` ce_tutorial_walkthrough ` | Cheat Engine tutorial walkthrough |
-| ` cleanup_session ` | Clean up this session |
-| ` compare_snapshots ` | Find what changed in a memory range |
-| ` dissect_structure ` | Dissect a structure |
-| ` dotnet_recon ` | Explore a .NET game |
-| ` emulator_memory ` | Find values in an emulated console's memory |
-| ` engine_triage ` | Identify the game engine and how it stores values |
-| ` explain_error ` | Explain a failure and recover safely |
-| ` find_code_by_string ` | Find the code that uses a text |
-| ` find_entity_list ` | Find the list that holds entities |
-| ` find_flag ` | Find a boolean flag or toggle |
-| ` find_float_value ` | Find a floating-point value |
-| ` find_known_value ` | Find a known value |
-| ` find_position ` | Find coordinates and teleport |
-| ` find_text ` | Find and edit text in memory |
-| ` find_timer ` | Find a timer or cooldown |
-| ` find_unknown_value ` | Find an unknown value |
-| ` find_writer ` | Find what writes or accesses an address |
-| ` freeze_value ` | Freeze a value |
-| ` group_scan ` | Find an object by several known values |
-| ` identify_address ` | Explain what is at an address |
-| ` injection_copy_base ` | Capture a base pointer by injection |
-| ` make_aob_signature ` | Make a unique AOB signature |
-| ` manual_pointer_chain ` | Build a pointer chain manually |
-| ` nop_patch ` | Replace code with NOPs |
-| ` patch_branch ` | Force or invert a conditional branch |
-| ` plan_cheat ` | Plan a cheat from a goal |
-| ` pointer_scan ` | Find a static pointer with the pointer scanner |
-| ` repair_after_update ` | Repair a table after a game update |
-| ` review_aa_script ` | Review an Auto Assembler script before applying it |
-| ` session_report ` | Report what this session found and changed |
-| ` shared_code_filter ` | Filter shared code by entity |
-| ` speedhack ` | Change game speed |
-| ` trace_logic ` | Trace the logic of an instruction |
-| ` unity_il2cpp_recon ` | Explore a Unity (IL2CPP) game |
-| ` unity_mono_recon ` | Explore a Unity (Mono) game |
-| ` unreal_recon ` | Explore a UE4 or UE5 game |
-| ` use_cheat_table ` | Load and use a cheat table |
-| ` write_lua_script ` | Write and run a lua\_execute script safely |
+Use ` prompts/get ` with the name and a map of string arguments. Review the returned guidance before taking action. A prompt request does not execute tools. [Try a prompt](/docs/mcp/tutorials/lab-resources/)
+
+## aob_injection
+
+**Write an AOB code injection**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
+
+## attach_and_orient
+
+**Attach to a target and get oriented**
+
+Start of a session: check versions and capabilities, attach to the authorized process, classify its runtime (native, Mono, IL2CPP, .NET) and suggest the next workflow.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` process ` | No | The target process name or PID; omit it to choose from the process list. |
+| ` goal ` | No | What the user wants to achieve, such as infinite health. |
+
+## build_robust_table
+
+**Build a robust cheat table**
+
+Turn the address list into a table that survives restarts and updates, test it and save it. Needs Mcp:EnableAutoAssembler for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` tablePath ` | No | The absolute .CT path to save, under an allowed table root. |
+
+## call_game_function
+
+**Call a game function once**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
+
+## ce_tutorial_walkthrough
+
+**Cheat Engine tutorial walkthrough**
+
+Coach one step of CE's tutorial or gtutorial with the matching workflow; a safe way to learn or to smoke-test a setup.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` step ` | Yes | The step to coach: 1 to 9 for tutorial, 1 to 3 for gtutorial. |
+| ` tutorial ` | No | tutorial (default, Tutorial-x86\_64.exe) or gtutorial (gtutorial-x86\_64.exe). |
+
+## cleanup_session
+
+**Clean up this session**
+
+End of session or before a target switch: stop jobs, restore and release everything in a safe order and report what remains. Needs Mcp:EnableTargetCodeExecution for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` keepAddressList ` | No | yes (default) keeps the address-list records; no deletes the records this session created, after asking. |
+
+## compare_snapshots
+
+**Find what changed in a memory range**
+
+Which fields of a memory range change when the user does one thing in game: a snapshot before, a comparison after, typed changes and cleanup.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The start of the range. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` size ` | No | How many bytes to snapshot, a decimal number from 1 to 16777216 (default 256). |
+| ` valueType ` | No | How to read changed slots: int8, uint8, int16, uint16, int32 (default), uint32, int64, uint64, float or double. |
+| ` description ` | No | What the user will do between the snapshots, such as take damage. |
+
+## dissect_structure
+
+**Dissect a structure**
+
+Name the fields around a base address: RTTI, .NET or PDB layouts or autoguess, then comparison with other instances.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` baseAddress ` | Yes | The object's base address. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` size ` | No | How many bytes to dissect, a decimal number from 1 to 65536 (default 256). |
+| ` compareWith ` | No | Other instances' base addresses, separated by commas, to compare with. |
+
+## dotnet_recon
+
+**Explore a .NET game**
+
+.NET types, fields, statics and instances through CE's out-of-process .NET collector.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` typeName ` | No | The type to find, such as Game.Player. |
+
+## emulator_memory
+
+**Find values in an emulated console's memory**
+
+Values inside an emulated console: find the guest RAM base, convert guest addresses and handle big-endian values.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` emulator ` | Yes | The emulator: dolphin, pcsx2, ppsspp, rpcs3, cemu or other. |
+| ` guestAddress ` | No | A guest address from the user's own notes, such as 80001234. |
+
+## engine_triage
+
+**Identify the game engine and how it stores values**
+
+Right after attaching, before choosing value types: identify the engine or runtime from modules, exports and version strings, and predict how it stores values.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` goal ` | No | What the user wants to find or change, such as the player's gold. |
+
+## explain_error
+
+**Explain a failure and recover safely**
+
+After a failed call: explain its error kind and host effect, inspect the state it touched and decide whether a single retry is safe.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` kind ` | Yes | The error.kind of the failure, such as busy, timeout or capability\_disabled. |
+| ` hostEffect ` | No | The failure's hostEffect: not\_started, not\_applied, started, completed, cleanup\_unconfirmed or unknown. |
+| ` tool ` | No | The tool that failed, such as memory\_write. |
+
+## find_code_by_string
+
+**Find the code that uses a text**
+
+A visible message or log line leads to the logic: find the text in the module, the code that references it and the function around that code.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` text ` | Yes | The exact visible text, case preserved, such as Not enough gold. |
+| ` module ` | No | The module to search, such as game.exe; omit it for the main module. |
+| ` encoding ` | No | auto (default) tries UTF-8 and UTF-16; utf8 or utf16 searches one encoding. |
+
+## find_entity_list
+
+**Find the list that holds entities**
+
+From one known entity, find the array or list that holds all of them and its count, then anchor it with a pointer path.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` entityAddress ` | Yes | The base address of one known entity. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` runtime ` | No | The target's runtime: auto (default), native, mono or dotnet. |
+| ` expectedCount ` | No | How many entities the game shows, when known, as a decimal number. |
+
+## find_flag
+
+**Find a boolean flag or toggle**
+
+An on/off state such as god mode, a key or an unlocked feature: exact scans while the user toggles it, then its bits and the code that tests it.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` state ` | Yes | The flag's state in game now: on or off. |
+| ` width ` | No | The scan type: auto (default: byte, then int32), byte or int32. |
+| ` description ` | No | What the flag controls, such as god mode. |
+
+## find_float_value
+
+**Find a floating-point value**
+
+Floats, doubles, percentages and positions: range scans around the displayed value, then neighbouring fields.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` displayedValue ` | No | The value the game shows, such as 87.3 or 75%; omit it for a bar without a number. |
+| ` description ` | No | What the value is, such as the player's X position. |
+
+## find_known_value
+
+**Find a known value**
+
+The value is shown as a number: exact first and next scans, verification one candidate at a time, then a record.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` currentValue ` | Yes | The number the game shows now, such as 100 or 87.5. |
+| ` valueType ` | No | The scan type: auto (default), byte, int16, int32, int64, float, double, string or wstring. byte is unsigned (-1 is 255); scan an unsigned value above the signed maximum as the signed type of the same width, which util\_convert\_value computes. |
+| ` description ` | No | What the value is, such as player health. |
+
+## find_position
+
+**Find coordinates and teleport**
+
+Coordinates to save, restore or teleport in a single-player game: unknown scans while the user moves along one axis, then the neighbouring axes and a verified write.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` valueType ` | No | The coordinate type: auto (default; double on UE5, float otherwise), float or double. |
+| ` address ` | No | The address of the X coordinate, when known, to skip the scan. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` description ` | No | Whose position it is, such as the player. |
+
+## find_text
+
+**Find and edit text in memory**
+
+Text in memory such as a player name or a dialogue buffer: UTF-8 and UTF-16 byte searches, its container and owner, and an in-place edit with consent.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` text ` | Yes | The exact text, case preserved, such as the player's name. |
+| ` encoding ` | No | auto (default) tries UTF-8 and UTF-16; utf8 or utf16 searches one encoding. |
+| ` purpose ` | No | find (default) locates the text; edit also changes it in place, at the same length or shorter. |
+
+## find_timer
+
+**Find a timer or cooldown**
+
+A timer or cooldown: scans while it runs and when it is ready, then the code that sets and decrements it, and the remedy.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` kind ` | No | The timer's shape: countdown, countup, cooldown or unknown (default). |
+| ` displayedValue ` | No | The time the game shows, such as 30, when it shows one. |
+| ` description ` | No | What the timer controls, such as the dash cooldown. |
+
+## find_unknown_value
+
+**Find an unknown value**
+
+Only a bar or a change is visible: an unknown first scan, then increased, decreased, changed and unchanged scans.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` valueType ` | No | The value type: auto (default), int32, float or double. |
+| ` description ` | No | What the value is, such as the stamina bar. |
+
+## find_writer
+
+**Find what writes or accesses an address**
+
+Which instructions write or read an address: a debugger capture job, disassembly and module offsets.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The address of the value. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` trigger ` | No | write (default) captures writers; access also captures readers. |
+| ` size ` | No | The value size in bytes: 1, 2, 4 (default) or 8. |
+
+## freeze_value
+
+**Freeze a value**
+
+Hold a value constant with an address-list record, verify that the freeze holds and undo it.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The address of the value. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` valueType ` | Yes | The value type: int8, uint8, int16, uint16, int32, uint32, int64, uint64, float, double, string (UTF-8), wstring (UTF-16) or bytes (a byte array). The prompt shows the matching record\_create variableType code. |
+| ` value ` | No | The value to hold, as text or, for bytes, hexadecimal byte pairs such as 90 90; omit it to hold the current value. |
+| ` description ` | No | The record description, such as Infinite health. |
+
+## group_scan
+
+**Find an object by several known values**
+
+Several known values sit at fixed offsets in one object, such as health and ammo: search them as one byte pattern, then narrow and verify.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` values ` | Yes | The values as type:value@hexOffset separated by commas, such as int32:100@0,int32:12@10. |
+| ` region ` | No | heap (default) searches writable private memory; module searches one module; any searches everything. |
+
+## identify_address
+
+**Explain what is at an address**
+
+Classify an address as code, static data, a heap object, a stack or an unreadable page, with its symbol, its owners and the next workflow.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The address to explain. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+
+## injection_copy_base
+
+**Capture a base pointer by injection**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
+
+## make_aob_signature
+
+**Make a unique AOB signature**
+
+A byte pattern that finds an instruction exactly once in its module, with wildcards over bytes that change between builds.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The address of the instruction. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` module ` | No | The module to search, such as game.exe; omit it for the module that contains the address. |
+
+## manual_pointer_chain
+
+**Build a pointer chain manually**
+
+Walk back from the code that accesses a value to a static base, one level at a time, and verify the chain after a restart.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The dynamic address of the value. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` maxLevels ` | No | The most pointer levels to walk: 1 to 8 (default 4). |
+
+## nop_patch
+
+**Replace code with NOPs**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
+
+## patch_branch
+
+**Force or invert a conditional branch**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
+
+## plan_cheat
+
+**Plan a cheat from a goal**
+
+The user states a goal but not a technique: choose the data or code route for that goal, the workflows to run, how to verify the result and the scope limits.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` goal ` | Yes | The goal: infinite\_health, infinite\_ammo, currency, one\_hit\_kill, no\_cooldown, teleport, game\_speed, toggle\_feature, unlock\_items or other. |
+| ` description ` | No | The goal in the user's words, such as never run out of arrows. |
+
+## pointer_scan
+
+**Find a static pointer with the pointer scanner**
+
+Pointer map, path scan and rescans across restarts to find a static path to a value.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The dynamic address of the value. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` maxDepth ` | No | The deepest path to search: 1 to 8 (default 5). |
+| ` maxOffset ` | No | The largest offset per level, a decimal number from 0 to 1048576 (default 4096). |
+
+## repair_after_update
+
+**Repair a table after a game update**
+
+A game update broke a record: find the new code, rebuild the signature and offsets, test and save a new table. Needs Mcp:EnableAutoAssembler for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` tablePath ` | No | The absolute .CT, .XML or .CETRAINER path of the table, under an allowed table root, when it is not loaded yet. |
+| ` recordDescription ` | No | The description of the broken record, such as Infinite ammo. |
+
+## review_aa_script
+
+**Review an Auto Assembler script before applying it**
+
+Before applying an Auto Assembler script or enabling a script record: check its syntax, signatures, original bytes and cleanup, without applying it. Needs Mcp:EnableAutoAssembler for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` recordId ` | No | The id of the script record to review; omit it to review the script in the conversation. |
+| ` site ` | No | The injection address to compare with. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+
+## session_report
+
+**Report what this session found and changed**
+
+End of a session or a hand-off, before cleanup: a read-only report of the target, the findings, the changes still applied and what cleanup would release.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` detail ` | No | summary (default) or full, which also lists every record, structure and scanner. |
+| ` tablePath ` | No | The absolute .CT, .XML or .CETRAINER path to save the table to, under an allowed table root; omit it to save nothing. |
+
+## shared_code_filter
+
+**Filter shared code by entity**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
+
+## speedhack
+
+**Change game speed**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
+
+## trace_logic
+
+**Trace the logic of an instruction**
+
+Find the comparison and branch that decide an outcome by reading and tracing the code. Needs Mcp:EnableAutoAssembler for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` address ` | Yes | The address where the logic starts. A hex address such as 7FF6A1B2C3D0 or a Cheat Engine expression such as game.exe+1A2B. |
+| ` question ` | No | The question to answer, such as why the player dies at zero shield. |
+
+## unity_il2cpp_recon
+
+**Explore a Unity (IL2CPP) game**
+
+Unity IL2CPP classes and fields: offline from offsets the user supplies, or through CE's data collector after explicit consent. Needs Mcp:EnableTargetCodeExecution for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` mode ` | No | offline (default) reads memory only; collector injects CE's data collector into the game. |
+| ` className ` | No | The class to find, such as PlayerController. |
+| ` fieldName ` | No | The field to find, such as health. |
+
+## unity_mono_recon
+
+**Explore a Unity (Mono) game**
+
+Unity Mono classes, fields, statics and methods through CE's Mono data collector, after explicit consent. Needs Mcp:EnableTargetCodeExecution for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` className ` | No | The class to find, such as PlayerController. |
+| ` fieldName ` | No | The field to find, such as health. |
+
+## unreal_recon
+
+**Explore a UE4 or UE5 game**
+
+Unreal Engine 4 or 5 objects and names: the version string, the object header and the name pool, then an anchor for a value found by scanning.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` ueVersion ` | No | auto (default) reads the version string; ue4 or ue5 skips that step. |
+| ` goal ` | No | What the user wants to find, such as the player's health. |
+
+## use_cheat_table
+
+**Load and use a cheat table**
+
+Load a table the user trusts, review its scripts, activate one cheat at a time with consent, verify it in game and undo it. Needs Mcp:EnableAutoAssembler for its gated steps.
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| ` tablePath ` | No | The absolute .CT, .XML or .CETRAINER path of the table, under an allowed table root; omit it to choose one with table\_list\_files. |
+| ` cheat ` | No | The cheat to use, as the table describes it, such as Infinite health; omit it to list the cheats first. |
+
+## write_lua_script
+
+**Write and run a lua\_execute script safely**
+
+This workflow concerns an advanced or state-changing operation. Check authorization, host effects and recovery constraints before considering it.
