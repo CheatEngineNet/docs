@@ -1,0 +1,6 @@
+.astro/
+.cache/
+.env
+.env.*
+dist/
+node_modules/

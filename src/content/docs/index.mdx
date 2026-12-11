@@ -1,0 +1,28 @@
+---
+title: CheatEngineNet
+description: Documentation for the CheatEngineNet SDK, Client, and MCP projects.
+template: splash
+hero:
+  tagline: Build C# plugins for Cheat Engine or connect an MCP client to a local instance.
+  actions:
+    - text: Choose a project
+      link: "#projects"
+      icon: right-arrow
+    - text: Check compatibility
+      link: /docs/compatibility/
+      variant: secondary
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Projects
+
+<CardGrid>
+  <LinkCard title="SDK" href="/docs/sdk/" description="Host a C# plugin, register Lua exports, and work with the Cheat Engine host APIs." />
+  <LinkCard title="Client" href="/docs/client/" description="Build on the SDK with typed APIs, dependency injection, and activation-scoped services." />
+  <LinkCard title="MCP" href="/docs/mcp/" description="Install the plugin and gateway, configure an MCP client, and browse the available interfaces." />
+</CardGrid>
+
+The SDK provides the plugin entry point and host bindings. The Client runs inside managed plugins and uses those bindings. MCP packages a Cheat Engine plugin with a separate gateway that speaks MCP to your client.
+
+[See the release versions and upstream notes.](/docs/releases/)
