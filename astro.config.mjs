@@ -1,11 +1,13 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { responsiveTables } from './scripts/responsive-tables.mjs';
 
 export default defineConfig({
   site: 'https://cheatenginenet.github.io',
   base: '/docs',
   trailingSlash: 'always',
   integrations: [
+    responsiveTables,
     starlight({
       title: 'CheatEngineNet Docs',
       description: 'Guides and reference for CheatEngine.SDK, CheatEngine.Client, and CheatEngine.Mcp.',

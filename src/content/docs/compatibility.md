@@ -5,7 +5,7 @@ description: Supported Windows, Cheat Engine, .NET, and package combinations acr
 
 All three projects target Windows x64 and the managed Cheat Engine 7.7 host. An installed plugin runs under the .NET runtime selected by Cheat Engine. The MCP gateway is a separate, self-contained executable.
 
-| Project | Release covered | What to install or build against |
+| Project | Version | Requirements |
 | --- | --- | --- |
 | SDK | **2.0.2** | Cheat Engine 7.7 x64 with the managed host, the .NET 10 x64 runtime frameworks, and .NET SDK 10.0.401 or later to build a plugin. |
 | Client | **1.2.0** | The same managed host and runtimes. Use .NET SDK 10.0.402 or later for the Client generator. Keep Client packages on one version. Client 1.2.x requires SDK 2.0.2 or newer in the 2.x line. |

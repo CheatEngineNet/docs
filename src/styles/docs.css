@@ -335,12 +335,26 @@ button[data-open-modal] { justify-content: center; min-width: 2.5rem; }
 }
 .sl-markdown-content summary::before { color: var(--sl-color-text-accent); }
 .sl-markdown-content details + details { margin-top: 0.5rem; }
+.sl-markdown-content,
+.sl-markdown-content details {
+  container: article / inline-size;
+}
+
 .sl-markdown-content table {
+  display: table;
+  width: 100%;
+  border-spacing: 0;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
   font-size: 0.9375rem;
 }
-.sl-markdown-content table :is(th,td) {
+/* Include complete words in the browser's minimum column width calculation. */
+.sl-markdown-content table,
+.sl-markdown-content table code {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.sl-markdown-content table :is(th, td) {
   border-bottom: 1px solid var(--sl-color-hairline);
   padding: 0.7rem 0.8rem;
   vertical-align: top;
@@ -349,50 +363,79 @@ button[data-open-modal] { justify-content: center; min-width: 2.5rem; }
   background: var(--docs-hover);
   color: var(--sl-color-white);
   font-size: 0.875rem;
+  text-wrap: balance;
+}
+.sl-markdown-content table[data-layout='project'] :is(th, td):nth-child(-n+2) {
+  width: 6rem;
+  white-space: nowrap;
+}
+.sl-markdown-content table[data-layout='project'] td:first-child {
+  color: var(--sl-color-white);
+  font-weight: 600;
 }
 .sl-markdown-content tbody tr:hover { background-color: var(--docs-surface); }
 
-/* Preserve the native hidden state in the filtered indexes. */
-.sl-markdown-content [hidden], .right-sidebar a[hidden] { display: none; }
-
-/* Preserve the header associations while fitting the four-column indexes on phones. */
-main:has(.reference-filter) .sl-markdown-content { container-type: inline-size; }
-@container (max-width: 37rem) {
-  main:has(.reference-filter) .sl-markdown-content thead {
+/* Stack rows based on the actual space beside the navigation, including in disclosures. */
+@container article (max-width: 37rem) {
+  .sl-markdown-content table:not([data-layout='compact'], [hidden]) {
+    display: block;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .sl-markdown-content table:not([data-layout='compact']) thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  main:has(.reference-filter) .sl-markdown-content tbody { display: block; }
-  main:has(.reference-filter) .sl-markdown-content tr:not([hidden]) {
+  .sl-markdown-content table:not([data-layout='compact']) tbody { display: block; margin: 0; }
+  .sl-markdown-content table:not([data-layout='compact']) tr:not([hidden]) {
     display: grid;
-    margin: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    grid-template-columns: 1fr auto;
+    gap: 0.4rem 0.75rem;
     padding-block: 0.95rem;
+    margin: 0;
     border-bottom: 1px solid var(--sl-color-hairline);
-    gap: 0.35rem 0.75rem;
   }
-  main:has(.reference-filter) .sl-markdown-content td {
+  .sl-markdown-content table:not([data-layout='compact']) tbody td {
     border: 0;
     padding: 0;
     margin: 0;
+    text-align: start;
     grid-column: 1 / -1;
   }
-  main:has(.reference-filter) td:first-child { font-weight: 600; }
+  .sl-markdown-content table:not([data-layout='compact']) td:first-child { font-weight: 600; }
+  .sl-markdown-content table[data-layout='project'] td:nth-child(-n+2) {
+    grid-column: auto;
+    width: auto;
+    font-size: 1rem;
+  }
+  .sl-markdown-content table[data-layout='project'] td:nth-child(2) strong {
+    color: var(--sl-color-text-accent);
+    font-size: 0.9rem;
+  }
+  main:not(:has(.reference-filter)) .sl-markdown-content > table[data-layout='columns'] td:not(:first-child)::before,
+  .sl-markdown-content table[data-layout='project']:has(th:nth-child(4)) td:nth-child(n+3)::before,
+  main:has([data-leaf='diagnostics']) td:last-child::before {
+    content: attr(data-label) ' · ';
+    color: var(--sl-color-gray-3);
+    font-size: 0.875rem;
+  }
   main:has([data-leaf='tools']) .sl-markdown-content td:nth-child(3),
   main:has([data-leaf='diagnostics']) .sl-markdown-content td:first-child { grid-column: 1; }
   main:has([data-leaf='tools']) .sl-markdown-content td:last-child,
   main:has([data-leaf='diagnostics']) .sl-markdown-content td:nth-child(2) { grid-column: 2; }
   main:has([data-leaf='tools']) td:nth-child(n+3),
-  main:has([data-leaf='diagnostics']) td:is(:last-child, :nth-child(2)) {
+  main:has([data-leaf='diagnostics']) td:is(:last-child, :nth-child(2)),
+  .sl-markdown-content details table td:nth-child(2) {
     color: var(--sl-color-gray-3);
     font-size: 0.875rem;
   }
-  main:has([data-leaf='diagnostics']) td:last-child::before { content: 'Next step · '; }
 }
+
+/* Preserve the native hidden state in the filtered indexes. */
+.sl-markdown-content [hidden], .right-sidebar a[hidden] { display: none; }
 
 /* The course index is an ordered reading path. */
 main:has(.crumbs[data-section='tutorials']:not([data-leaf])) .sl-markdown-content > ol {
@@ -413,38 +456,4 @@ main:has(.crumbs[data-section='tutorials']:not([data-leaf])) ol a { font-weight:
   .sl-markdown-content td code { white-space: normal; }
   .sl-markdown-content details { padding-inline: 0.75rem; }
   .sl-markdown-content summary { margin-inline: -0.75rem; padding-inline: 0.75rem; }
-  .sl-markdown-content details table {
-    font-size: var(--sl-text-sm);
-  }
-
-  .sl-markdown-content details table thead {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .sl-markdown-content details table tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) fit-content(45%);
-    gap: 0.25rem 0.75rem;
-    padding-block: 0.75rem;
-    border-bottom: 1px solid var(--sl-color-hairline);
-  }
-
-  .sl-markdown-content details table td {
-    padding: 0;
-    margin: 0;
-    border: 0;
-  }
-
-  .sl-markdown-content details table td:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .sl-markdown-content details table td:nth-child(2) {
-    color: var(--sl-color-gray-2);
-    text-align: end;
-  }
 }

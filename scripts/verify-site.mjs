@@ -43,6 +43,11 @@ for (const path of [
 for (const [file, { html }] of documents) {
   const label = relative(dist, file).split(sep).join('/');
   const documentUrl = new URL(label.replace(/(^|\/)index\.html$/, '$1'), base);
+  for (const [table] of html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/g)) {
+    if (!table.includes('data-layout=') || /<td\b(?![^>]*data-label=)/.test(table)) {
+      failures.add(label + ': missing responsive table labels');
+    }
+  }
   for (const match of html.matchAll(/<(?:a|link|script|img|source)\b[^>]*?\s(?:href|src)="([^"]*)"[^>]*>/g)) {
     // Pages serves 404.html as a fallback at the original request URL.
     if (label === '404.html' && /\srel="canonical"/.test(match[0])) continue;
