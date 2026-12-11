@@ -2,6 +2,8 @@
 
 Documentation for [CheatEngine.SDK](https://github.com/CheatEngineNet/CheatEngine.SDK), [CheatEngine.Client](https://github.com/CheatEngineNet/CheatEngine.Client), and [CheatEngine.Mcp](https://github.com/CheatEngineNet/CheatEngine.Mcp). The published site is served at [cheatenginenet.github.io/docs/](https://cheatenginenet.github.io/docs/).
 
+The site uses the [CheatEngineNet organization icon](https://github.com/CheatEngineNet/.github/blob/main/profile/assets/CheatEngineNet.png) in its header, home page, and favicon.
+
 ## Local development
 
 Use the Node version in `.node-version`. The site uses Astro 7.5 and Starlight.

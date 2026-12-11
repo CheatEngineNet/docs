@@ -4,25 +4,51 @@ description: Documentation for the CheatEngineNet SDK, Client, and MCP projects.
 template: splash
 hero:
   tagline: Build C# plugins for Cheat Engine or connect an MCP client to a local instance.
+  image:
+    file: ../../assets/cheatenginenet.png
+    alt: ""
   actions:
     - text: Choose a project
       link: "#projects"
       icon: right-arrow
     - text: Check compatibility
       link: /docs/compatibility/
-      variant: secondary
+      variant: minimal
 ---
-
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 ## Projects
 
-<CardGrid>
-  <LinkCard title="SDK" href="/docs/sdk/" description="Host a C# plugin, register Lua exports, and work with the Cheat Engine host APIs." />
-  <LinkCard title="Client" href="/docs/client/" description="Build on the SDK with typed APIs, dependency injection, and activation-scoped services." />
-  <LinkCard title="MCP" href="/docs/mcp/" description="Install the plugin and gateway, configure an MCP client, and browse the available interfaces." />
-</CardGrid>
-
-The SDK provides the plugin entry point and host bindings. The Client runs inside managed plugins and uses those bindings. MCP packages a Cheat Engine plugin with a separate gateway that speaks MCP to your client.
+<ul class="project-list">
+  <li>
+    <div>
+      <h3 class="project-name"><a href="/docs/sdk/">SDK</a></h3>
+      <p>Host a C# plugin, register Lua exports, and work with the Cheat Engine host APIs.</p>
+    </div>
+    <div class="project-links">
+      <a href="/docs/sdk/getting-started/" aria-label="SDK quickstart">Quickstart</a>
+      <a href="/docs/sdk/reference/" aria-label="SDK API reference">API reference</a>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h3 class="project-name"><a href="/docs/client/">Client</a></h3>
+      <p>Build on the SDK with typed APIs, dependency injection, and activation-scoped services.</p>
+    </div>
+    <div class="project-links">
+      <a href="/docs/client/getting-started/" aria-label="Client quickstart">Quickstart</a>
+      <a href="/docs/client/reference/" aria-label="Client API reference">API reference</a>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h3 class="project-name"><a href="/docs/mcp/">MCP</a></h3>
+      <p>Install the plugin and gateway, configure an MCP client, and browse the available interfaces.</p>
+    </div>
+    <div class="project-links">
+      <a href="/docs/mcp/getting-started/" aria-label="MCP quickstart">Quickstart</a>
+      <a href="/docs/mcp/reference/" aria-label="MCP gateway reference">Gateway reference</a>
+    </div>
+  </li>
+</ul>
 
 [See the release versions and upstream notes.](/docs/releases/)

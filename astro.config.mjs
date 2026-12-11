@@ -10,6 +10,7 @@ export default defineConfig({
       title: 'CheatEngineNet Docs',
       description: 'Guides and reference for CheatEngine.SDK, CheatEngine.Client, and CheatEngine.Mcp.',
       favicon: '/favicon.png',
+      logo: { src: './src/assets/cheatenginenet-mark.png', alt: '' },
       customCss: ['./src/styles/docs.css'],
       social: [{ icon: 'github', label: 'GitHub organization', href: 'https://github.com/CheatEngineNet' }],
       editLink: { baseUrl: 'https://github.com/CheatEngineNet/docs/edit/main/' },
