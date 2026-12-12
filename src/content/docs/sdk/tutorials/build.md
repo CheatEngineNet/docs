@@ -29,7 +29,7 @@ dotnet --list-runtimes
 
 | Symptom | Action |
 | --- | --- |
-| `CS9057` or a missing generator | Use .NET SDK 10.0.401 or later and check parent `global.json` files. |
+| `CS9057` or a missing generator | Check parent `global.json` files. Use SDK 11.0.101 for `net11.0`, or SDK 10.0.401 or later in the 10.x line for `net10.0`. |
 | `CESDK0001` or `CESDK0002` | Declare exactly one marked plugin with a public parameterless constructor. |
 | `CESDK0004` | Move plugin code out of the reserved `CESDK` namespace. |
 | `CESDK2001` | Enable `AllowUnsafeBlocks` for a generated Lua export. |
@@ -42,7 +42,7 @@ Look up the exact identifier in the [diagnostic catalog](https://github.com/Chea
 
 ## Deploy and recover
 
-Keep the entire Release output directory together, including the plugin DLL, dependency and runtime configuration files, SDK assemblies, and `cheatengine-sdk-lua-bridge.dll`. Add the plugin DLL in a controlled host with the required x64 .NET 10 frameworks. The host's runtime configuration affects managed loading for the installation, so record and manage it under your own deployment policy. The SDK's captured host configuration is not an installer default.
+Keep the entire Release output directory together, including the plugin DLL, dependency and runtime configuration files, SDK assemblies, and `cheatengine-sdk-lua-bridge.dll`. Add the plugin DLL in a controlled host with the [x64 frameworks that match the project target](/docs/compatibility/#check-the-host). The host's runtime configuration affects managed loading for the installation, so record and manage it under your own deployment policy. The SDK's captured host configuration is not an installer default.
 
 If the plugin fails to load, check the selected DLL, the complete output, runtime availability, architecture, generator diagnostics, and debugger output. If enable fails, inspect the logged exception and registration outcome. Disable the plugin before replacing its files. Rebuild the whole directory when upgrading versions and consult the [compatibility table](/docs/compatibility/) and [release notes](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v2.0.2/CHANGELOG.md). SDK 2.0.2 recorded a live rehearsal on Cheat Engine 7.7.3 x64, while exact minimum-host qualification was waived for that release. A successful build alone is not a live-host test.
 

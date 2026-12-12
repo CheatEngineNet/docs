@@ -83,6 +83,17 @@ function packageXml(project, assembly) {
         }
       }
     }
+    // Older releases put the migration advice in remarks, hidden by the details disclosure.
+    const obsolete = [summary, ...notes].map((line) => line.match(/^Obsolete \((CESDK\d+)\)\./)).find(Boolean);
+    if (obsolete) {
+      const diagnostic = obsolete[1];
+      const guide = sourceUrl(project, 'analyzers/docs/' + diagnostic + '.md');
+      const migration = diagnostic === 'CESDK7001'
+        ? 'Use ' + code('TargetArchitectureObservation.ConfiguredPointerSize') + ' for the configured width or ' +
+          code('TargetArchitectureObservation.Bitness') + ' for target bitness.'
+        : summary.replace(obsolete[0], '').trim();
+      return [{ id, notes, summary: '**[Obsolete (' + diagnostic + ')](' + guide + ')**. ' + migration }];
+    }
     return summary || notes.length ? [{ id, summary, notes }] : [];
   });
 }

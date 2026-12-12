@@ -365,10 +365,12 @@ button[data-open-modal] { justify-content: center; min-width: 2.5rem; }
   font-size: 0.875rem;
   text-wrap: balance;
 }
+.sl-markdown-content table[data-layout='comparison'] :is(th, td):first-child,
 .sl-markdown-content table[data-layout='project'] :is(th, td):nth-child(-n+2) {
   width: 6rem;
   white-space: nowrap;
 }
+.sl-markdown-content table[data-layout='comparison'] td:first-child,
 .sl-markdown-content table[data-layout='project'] td:first-child {
   color: var(--sl-color-white);
   font-weight: 600;
@@ -415,6 +417,8 @@ button[data-open-modal] { justify-content: center; min-width: 2.5rem; }
     color: var(--sl-color-text-accent);
     font-size: 0.9rem;
   }
+  .sl-markdown-content table[data-layout='comparison'] :is(th, td):first-child { width: auto; }
+  .sl-markdown-content table[data-layout='comparison'] td:not(:first-child)::before,
   main:not(:has(.reference-filter)) .sl-markdown-content > table[data-layout='columns'] td:not(:first-child)::before,
   .sl-markdown-content table[data-layout='project']:has(th:nth-child(4)) td:nth-child(n+3)::before,
   main:has([data-leaf='diagnostics']) td:last-child::before {

@@ -54,7 +54,7 @@ The default `HostLog` sink sends output to the Windows debugger. Read it with a 
 | Build reports `CESDK2001` | Enable `AllowUnsafeBlocks` if you export a `[LuaFunction]`. |
 | Build reports `CESDK9101` | Use the Windows x64 host and an x64-compatible `PlatformTarget`. |
 | Build reports `CESDK9102` | Build the plugin as a framework-dependent .NET library. |
-| Plugin fails to load | Check for the complete build output, available x64 .NET 10 frameworks, and the managed Cheat Engine 7.7 loader. Review debugger output. |
+| Plugin fails to load | Check for the complete build output, [x64 .NET frameworks matching the plugin target](/docs/compatibility/#check-the-host), and the managed Cheat Engine 7.7 loader. Review debugger output. |
 | Lua function registration fails | Check the registration result and give the Lua export a distinct name if an existing global already uses it. |
 | A handle fails after re-enable | Acquire a new view or owner under the current runtime. Release the old owner's resources before disable. |
 

@@ -34,7 +34,7 @@ const labels = {
 
       // Short counts and revision IDs fit alongside their labels even on a phone.
       let layout = 'columns';
-      if (titles[0] === 'Project') layout = 'project';
+      if (titles[0] === 'Project') layout = titles[1] === 'Version' ? 'project' : 'comparison';
       else if (titles.length === 2) {
         layout = rows.every(([, value]) => value && /^\S{1,10}$/.test(ctx.textContent(value).trim())) ? 'compact' : 'pair';
       }

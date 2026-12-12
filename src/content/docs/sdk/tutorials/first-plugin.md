@@ -5,14 +5,16 @@ sidebar:
   order: 2
 ---
 
-This lesson creates `docs_greet`, a pure string function. No process attachment or memory access is needed. You need Windows x64, a controlled Cheat Engine 7.7 managed-host setup, the .NET 10 SDK and the .NET 10 x64 runtime frameworks described in [Build your first SDK plugin](/docs/sdk/getting-started/).
+This lesson creates `docs_greet`, a pure string function. No process attachment or memory access is needed. You need Windows x64, a controlled Cheat Engine 7.7 managed-host setup, SDK 11.0.101 and the .NET 11 x64 runtime frameworks described in [Build your first SDK plugin](/docs/sdk/getting-started/).
+
+For a .NET 10 host, use `net10.0` in both the project command and output path.
 
 ## Create the project
 
 In PowerShell, choose a working directory and run the following commands. These create a new folder and add the pinned package.
 
 ```powershell
-dotnet new classlib --name GreetingPlugin --framework net10.0
+dotnet new classlib --name GreetingPlugin --framework net11.0
 Set-Location GreetingPlugin
 dotnet add package CheatEngine.SDK --version 2.0.2
 ```
@@ -40,8 +42,11 @@ public sealed class GreetingPlugin : CheatEnginePlugin
         var registration = DocCommands.TryRegisterLuaFunctions(operation.State);
         if (!registration.IsSuccess)
         {
-            _ = registration.Lease?.ReleaseWithOutcome(operation.State);
-            throw new InvalidOperationException($"Registration failed ({registration.Kind}).");
+            var cleanup = registration.Lease?.ReleaseWithOutcome(operation.State);
+            throw new InvalidOperationException(
+                $"Cannot register docs_greet ({registration.Kind}, {registration.Failure}). " +
+                $"Rollback {registration.Rollback.Kind}, cleanup {cleanup?.Kind}, " +
+                $"unconfirmed entries {cleanup?.RemainingCount ?? 0}.");
         }
 
         _commands = registration.Lease;
@@ -49,9 +54,12 @@ public sealed class GreetingPlugin : CheatEnginePlugin
 
     protected override void OnDisable()
     {
-        LuaRegistrationLease? commands = _commands;
+        var cleanup = _commands?.ReleaseWithOutcome();
         _commands = null;
-        commands?.Dispose();
+        if (cleanup is { RemainingCount: > 0 } or { IsComplete: false })
+        {
+            System.Diagnostics.Trace.TraceWarning($"Cleanup of docs_greet was incomplete ({cleanup.Value.Kind}).");
+        }
     }
 }
 
@@ -62,7 +70,7 @@ internal static partial class DocCommands
 }
 ```
 
-The marked class is the plugin. The partial static class gives the generator a place to add registration code. Registration rejects an existing global by default. Even a failed registration can return a lease that needs releasing, so the failure path checks it while the operation is active. The successful lease belongs to this enable and is disposed during disable.
+The marked class is the plugin. The partial static class gives the generator a place to add registration code. Registration rejects an existing global by default. Even a failed registration can return a lease that needs releasing, so the failure path checks it while the operation is active. The successful lease belongs to this enable and is released during disable. A failed cleanup consumes the lease. Inspect the reported outcome before trying to register the same name again.
 
 ## Build and run
 
@@ -71,7 +79,7 @@ dotnet build -c Release
 dotnet --list-runtimes
 ```
 
-Keep the complete `bin/Release/net10.0/` output together. In the controlled host, open **Edit > Settings > Plugins**, add `GreetingPlugin.dll`, and enable it. Run the following line in the Lua Engine.
+Keep the complete `bin/Release/net11.0/` output together. In the controlled host, open **Edit > Settings > Plugins**, add `GreetingPlugin.dll`, and enable it. Run the following line in the Lua Engine.
 
 ```lua
 print(docs_greet("world"))

@@ -3,7 +3,7 @@ title: CheatEngine.Client
 description: Build typed C# plugins with a client whose lifetime follows Cheat Engine’s enable and disable callbacks.
 ---
 
-CheatEngine.Client gives C# plugins a typed API for the Cheat Engine instance that loads them. It builds on the SDK’s managed entry point and provides dependency injection, runtime observations, structured failures, and operations whose ownership follows the plugin activation. This section covers Client **1.2.0**. [Client 1.2.0 release](https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.2.0)
+CheatEngine.Client gives C# plugins a typed API for the Cheat Engine instance that loads them. It builds on the SDK’s managed entry point and provides dependency injection, runtime observations, structured failures, and operations whose ownership follows the plugin activation. The [template built from source](/docs/client/getting-started/#build-the-net-11-template) defaults to **.NET 11** and supports .NET 10. The reference covers Client **1.2.0**, whose template targets .NET 10. [Client 1.2.0 release](https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.2.0)
 
 | To do this | Open |
 | --- | --- |

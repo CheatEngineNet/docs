@@ -9,7 +9,7 @@ Pick the result you want to see first. Each starting point works without selecti
 - **Build a plugin with dependency injection.** [Create a Client activation](/docs/client/tutorials/activation/) and watch a module log its startup and shutdown. [Full Client course](/docs/client/tutorials/)
 - **Use an MCP application.** [Connect the gateway](/docs/mcp/getting-started/) and [convert a number](/docs/mcp/tutorials/lab-values/). Your client should find the right instance and return the bytes for 100. [Full MCP course](/docs/mcp/tutorials/)
 
-The SDK and Client examples run inside managed plugins. MCP ships its own plugin and gateway, so you can start without building either library.
+New source builds default to **.NET 11**. [Choose a build and host runtime](/docs/compatibility/) before you begin. The SDK and Client examples run inside managed plugins. MCP ships its own plugin and gateway, so you can start without building either library.
 
 ## Follow one observation through all three projects
 
@@ -35,10 +35,10 @@ If you repeat the exercise after disabling and re-enabling a plugin, reacquire i
 
 ## Build a practice counter for the MCP lessons
 
-The [scan exercise](/docs/mcp/tutorials/scan/) uses a local program called `MyDemo.exe`. To make one yourself, open PowerShell in a fresh working directory with the .NET 10 SDK installed.
+The [scan exercise](/docs/mcp/tutorials/scan/) uses a local program called `MyDemo.exe`. To make one yourself, open PowerShell in a fresh working directory with the .NET 11 SDK installed.
 
 ```powershell
-dotnet new console --name MyDemo --framework net10.0
+dotnet new console --name MyDemo --framework net11.0
 Set-Location MyDemo
 ```
 
@@ -64,7 +64,7 @@ internal static class Program
 
 ```powershell
 dotnet build -c Release
-.\bin\Release\net10.0\MyDemo.exe
+.\bin\Release\net11.0\MyDemo.exe
 ```
 
 Leave the counter at 100 and check the printed PID against the process in [Connect and orient](/docs/mcp/tutorials/connect/). Use only this disposable program for the exercise. Increment it when the lesson asks you to change the value. The runtime can keep several copies of a number, so more than one candidate is normal. [Finish the session](/docs/mcp/tutorials/cleanup/) before exiting the counter.

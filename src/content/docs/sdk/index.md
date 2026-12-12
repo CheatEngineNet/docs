@@ -5,7 +5,7 @@ description: "Build managed Cheat Engine plugins with C#, typed host APIs, and g
 
 CheatEngine.SDK runs inside Cheat Engine. Use it when you want to ship a managed plugin that participates in the host lifecycle, contributes features to the application, or exposes C# functions to the host's Lua engine. The SDK generates the entry point Cheat Engine expects and includes a typed library for working with host objects. [SDK source and README](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/v2.0.2)
 
-These docs cover **SDK 2.0.2** on Windows x64. For activation-scoped, higher-level APIs inside a managed plugin, see the [Client docs](/docs/client/). For a connection from a separate MCP application, see the [MCP docs](/docs/mcp/).
+New plugins default to **.NET 11**. Packages built from `main` include both .NET 11 and .NET 10 assemblies. The reference covers **SDK 2.0.2** on Windows x64. [Check host compatibility](/docs/compatibility/). For activation-scoped, higher-level APIs inside a managed plugin, see the [Client docs](/docs/client/). For a connection from a separate MCP application, see the [MCP docs](/docs/mcp/).
 
 | If you want to… | Start here |
 | --- | --- |

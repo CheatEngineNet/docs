@@ -5,6 +5,8 @@ description: Choose among the seven Client packages and align their versions wit
 
 Add the `CheatEngine.Client` umbrella package and a direct `CheatEngine.SDK` reference to a plugin. SDK build assets generate the managed entry point and copy the native Lua bridge. `CheatEngine.Client` brings the matching Client libraries and their build assets. [Client package graph](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v1.2.0/README.md#packages-and-direct-sdk-reference)
 
+[Packages built from source](/docs/client/getting-started/#build-the-net-11-template) ship the five runtime libraries with matching XML documentation for `net11.0` and `net10.0`. The template defaults to .NET 11. The table below describes the **published 1.2.0** packages.
+
 | Package | Target and purpose | When to use it |
 | --- | --- | --- |
 | [`CheatEngine.Client`](https://www.nuget.org/packages/CheatEngine.Client/1.2.0) | `net10.0` umbrella package for hosting and fluent APIs | Reference it from a plugin project. |

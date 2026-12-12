@@ -3,7 +3,9 @@ title: "SDK package contents"
 description: "See what the CheatEngine.SDK NuGet package ships and how it configures a plugin project."
 ---
 
-`CheatEngine.SDK` 2.0.2 is a single `net10.0` NuGet package. Add it as a direct reference in the plugin project. Its six library assemblies, source generators, analyzers, and Windows x64 Lua bridge ship together. The NuGet dependency group is empty. [Release package](https://www.nuget.org/packages/CheatEngine.SDK/2.0.2)
+Packages built from `main` contain both `lib/net11.0/` and `lib/net10.0/`. NuGet selects the folder that matches your plugin. The [quickstart](/docs/sdk/getting-started/) defaults to .NET 11.
+
+The published `CheatEngine.SDK` 2.0.2 package contains `net10.0` assemblies, which a `net11.0` project can also reference. Add it as a direct reference in the plugin project. Its six library assemblies, source generators, analyzers, and Windows x64 Lua bridge ship together. The NuGet dependency group is empty. [Release package](https://www.nuget.org/packages/CheatEngine.SDK/2.0.2)
 
 ## Library assemblies
 
@@ -16,7 +18,7 @@ description: "See what the CheatEngine.SDK NuGet package ships and how it config
 | `CheatEngine.SDK.Lua.Interop` | Low-level Lua 5.3 interop used by the managed Lua layer |
 | `CheatEngine.SDK.Abi` | Managed bootstrap records and the native host function table |
 
-The assemblies and their XML documentation are under `lib/net10.0/` in the package. Browse the [SDK API reference](/docs/sdk/reference/) for individual namespaces and members. [SDK package manifest](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v2.0.2/src/CheatEngine.SDK/CheatEngine.SDK.csproj)
+The assemblies and their XML documentation are under `lib/net10.0/` in 2.0.2. Browse the [SDK API reference](/docs/sdk/reference/) for individual namespaces and members. [SDK package manifest](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v2.0.2/src/CheatEngine.SDK/CheatEngine.SDK.csproj)
 
 ## Build-time components
 

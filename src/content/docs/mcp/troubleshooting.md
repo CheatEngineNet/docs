@@ -3,6 +3,10 @@ title: Troubleshoot MCP
 description: Diagnose a startup failure, missing Cheat Engine instance, or routed call error.
 ---
 
+## The plugin fails to load after an upgrade
+
+Check the build that supplied the DLL. The default source build and its Release ZIP use .NET 11. The published 2.0.0 ZIP and the compatibility build use .NET 10. Run `dotnet --list-runtimes`, then compare all three x64 frameworks with [the host configuration](/docs/mcp/getting-started/#prepare-the-host). Restart Cheat Engine after a change. Use the gateway from the same bundle as the DLL.
+
 ## The client shows no tools
 
 Check that the client registered a local stdio server with the full path to `CheatEngine.Mcp.Gateway.exe`.

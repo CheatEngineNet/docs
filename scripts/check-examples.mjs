@@ -1,13 +1,20 @@
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const docs = join(root, 'src', 'content', 'docs');
 const build = join(root, '.cache', 'tutorials');
 const pins = JSON.parse(readFileSync(join(root, 'upstream.json'), 'utf8'));
+const clientFeed = process.env.CHEATENGINE_CLIENT_PACKAGE_SOURCE;
+let clientVersion = pins.client.version;
+if (clientFeed) {
+  const packages = globSync('CheatEngine.Client.[0-9]*.nupkg', { cwd: clientFeed });
+  assert.equal(packages.length, 1, 'Expected one source-built Client umbrella package');
+  clientVersion = packages[0].slice('CheatEngine.Client.'.length, -'.nupkg'.length);
+}
 const projects = [];
 for (const key of ['sdk', 'client']) {
   for (const page of ['getting-started.md', ...globSync('tutorials/*.md', { cwd: join(docs, key) })]) {
@@ -23,7 +30,9 @@ for (const key of ['sdk', 'client']) {
       writeFileSync(join(directory, project), [
         '<Project Sdk="Microsoft.NET.Sdk">',
         '  <PropertyGroup>',
-        '    <TargetFramework>net10.0</TargetFramework>',
+        key === 'sdk' || clientFeed
+          ? '    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>'
+          : '    <TargetFramework>net10.0</TargetFramework>',
         '    <LangVersion>14.0</LangVersion>',
         '    <Nullable>enable</Nullable>',
         '    <ImplicitUsings>enable</ImplicitUsings>',
@@ -33,7 +42,7 @@ for (const key of ['sdk', 'client']) {
         '  </PropertyGroup>',
         '  <ItemGroup>',
         '    <PackageReference Include="CheatEngine.SDK" Version="[' + pins.sdk.version + ']" />',
-        key === 'client' && '    <PackageReference Include="CheatEngine.Client" Version="[' + pins.client.version + ']" />',
+        key === 'client' && '    <PackageReference Include="CheatEngine.Client" Version="[' + clientVersion + ']" />',
         key === 'client' && '    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />',
         '  </ItemGroup>',
         '</Project>',
@@ -52,17 +61,20 @@ writeFileSync(join(counter, 'MyDemo.csproj'), [
   '<Project Sdk="Microsoft.NET.Sdk">',
   '  <PropertyGroup>',
   '    <OutputType>Exe</OutputType>',
-  '    <TargetFramework>net10.0</TargetFramework>',
+  '    <TargetFramework>net11.0</TargetFramework>',
   '    <ImplicitUsings>enable</ImplicitUsings>',
   '    <Nullable>enable</Nullable>',
   '  </PropertyGroup>',
   '</Project>',
 ].join('\n'));
 writeFileSync(join(build, 'Tutorials.slnx'), ['<Solution>', ...projects, '  <Project Path="MyDemo/MyDemo.csproj" />', '</Solution>'].join('\n'));
-execFileSync('dotnet', ['build', 'Tutorials.slnx', '-c', 'Release', '--nologo', '-warnaserror'], {
+execFileSync('dotnet', [
+  'build', 'Tutorials.slnx', '-c', 'Release', '--nologo', '-warnaserror',
+  ...(clientFeed ? ['-p:RestoreAdditionalProjectSources=' + resolve(clientFeed)] : []),
+], {
   cwd: build, stdio: 'inherit',
 });
-const output = execFileSync('dotnet', [join(counter, 'bin', 'Release', 'net10.0', 'MyDemo.dll')], {
+const output = execFileSync('dotnet', [join(counter, 'bin', 'Release', 'net11.0', 'MyDemo.dll')], {
   input: '\nq\n', timeout: 10000, encoding: 'utf8',
 });
 assert.deepEqual(output.match(/Counter = \d+/g), ['Counter = 100', 'Counter = 101']);

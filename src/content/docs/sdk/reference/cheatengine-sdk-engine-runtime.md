@@ -282,7 +282,7 @@ CheatEngine.SDK.Engine.Runtime.PointerSize.TryWriteLittleEndian(ulong value, Sys
 
 ` IsKnown ` Gets a value indicating whether the width has been established.
 
-` FromArchitecture(CheatEngine.SDK.Engine.Runtime.CheatEngineArchitecture) ` Returns the natural instruction-set width of an architecture: 4 bytes for x86 and ARM32, 8 for x64 and ARM64.
+` FromArchitecture(CheatEngine.SDK.Engine.Runtime.CheatEngineArchitecture) ` **[Obsolete (CESDK7001)](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/0aac856c6ef09473613e530061f00addd42846bb/analyzers/docs/CESDK7001.md)**. Use ` TargetArchitectureObservation.ConfiguredPointerSize ` for the configured width or ` TargetArchitectureObservation.Bitness ` for target bitness.
 
 <details>
 <summary>Contract details</summary>

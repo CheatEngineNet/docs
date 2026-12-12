@@ -3,7 +3,7 @@ title: Releases
 description: Current documented releases and upstream changelogs for SDK, Client, and MCP.
 ---
 
-This site documents the current stable release of each project. Check the version label against your installed package or ZIP. The release notes list changes, and each upstream repository keeps its own release history.
+**The source builds now default to .NET 11.** The following downloads predate that change. Match the package or ZIP you installed to the [compatibility guide](/docs/compatibility/) before changing Cheat Engine’s runtime.
 
 | Project | Version | Release notes | Distribution |
 | --- | --- | --- | --- |

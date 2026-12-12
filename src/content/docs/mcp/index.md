@@ -3,7 +3,7 @@ title: CheatEngine.Mcp
 description: Connect a local MCP client to the Cheat Engine plugin on Windows.
 ---
 
-CheatEngine.Mcp lets a local MCP client work with Cheat Engine on Windows x64. This section covers MCP **2.0.0**.
+CheatEngine.Mcp lets a local MCP client work with Cheat Engine on Windows x64. The [current source build](/docs/mcp/getting-started/#build-from-source) uses **.NET 11** by default. The reference covers MCP **2.0.0**, whose published ZIP uses .NET 10.
 The client launches a small gateway over standard input and output, and a plugin runs inside each Cheat Engine instance you enable.
 One gateway can discover several instances, so each routed call identifies the one to use. [MCP 2.0.0 release](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0)
 

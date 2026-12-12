@@ -9,13 +9,15 @@ description: Diagnose Client package and build failures, plugin activation error
 | --- | --- |
 | `CECLIENT001` or `CECLIENT002` | Add direct references to `CheatEngine.SDK` and `CheatEngine.Client` in the plugin project. |
 | `CECLIENT003` or `CECLIENT004` | Keep one `[CheatEnginePlugin]` class derived from `CheatEngineClientPlugin` in the assembly. |
-| `CECLIENT005`, `CECLIENT006`, or `CECLIENT007` | Set `TargetFramework` to `net10.0`, `LangVersion` to `14.0`, and `PlatformTarget` to `x64` or `AnyCPU`. |
+| `CECLIENT005`, `CECLIENT006`, or `CECLIENT007` | Set `TargetFramework` to `net11.0` with the source packages or `net10.0` with either package set, `LangVersion` to `14.0`, and `PlatformTarget` to `x64` or `AnyCPU`. |
 | `CECLIENT008` | Keep SDK entry-point generation enabled for the template’s normal managed bootstrap. |
 | `CECLIENT017` or `NU1605` | Client 1.2.x requires `CheatEngine.SDK` in `[2.0.2, 3.0.0)`. Keep all explicit Client references on one Client version. |
-| `CS9057` or missing Client Lua generated code | Use .NET SDK 10.0.402 or later for the generator’s Roslyn dependency. |
+| `CS9057` or missing Client Lua generated code | Use SDK 11.0.101 for `net11.0` or 10.0.402 or later in the 10.x line for `net10.0`. |
 | `NU1004` after a .NET SDK update | Check `dotnet --version` and your `global.json`. The template lock file also records the SDK-supplied ILLink task version. |
 
 For an intended SDK or package update, restore with `dotnet restore --force-evaluate`, review the changed `packages.lock.json`, and use `dotnet restore --locked-mode` for subsequent builds. See [Compatibility](/docs/compatibility/) for the difference between the plugin compiler requirement and the exact SDK pin for upstream builds. [Build diagnostics](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v1.2.0/libs/CheatEngine.Client.Hosting/README.md#build-diagnostics) · [Template restore guidance](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v1.2.0/templates/CheatEngine.Client.Templates/README.md#create-a-plugin)
+
+If NuGet cannot find a source-built version, restore from both [your local feed](/docs/client/getting-started/#build-the-net-11-template) and NuGet.org. Check that the generated project references the version you packed.
 
 ## Load and activate
 
