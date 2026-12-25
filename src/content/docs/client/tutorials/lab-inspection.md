@@ -64,6 +64,6 @@ Run `dotnet build -c Release --no-restore`. Enable the plugin and inspect Window
 
 ## Change one variable
 
-Disable the plugin, reduce the budget to 1 and rebuild. With a normal .NET process the module list is larger than one item. The Client must report that the collection could not be copied within the limit. The limit is a maximum for the whole result. By contrast, the [MCP module list](/docs/mcp/reference/tools-module/#module_list) exposes explicit paging.
+Disable the plugin and close Cheat Engine, reduce the budget to 1 and rebuild. Restart the practice session and select your program again. With a normal .NET process the module list is larger than one item. The Client must report that the collection could not be copied within the limit. The limit is a maximum for the whole result. By contrast, the [MCP module list](/docs/mcp/reference/tools-module/#module_list) exposes explicit paging.
 
 A limit of zero is a programming error and the request constructor throws before any host call. Restore 256, disable the plugin and close the counter when finished. The copied records can outlive the activation, although the loaded modules may have changed by then. See the [inspection contract](/docs/client/reference/cheatengine-client-abstractions-inspection/) and [failure kinds](/docs/client/reference/cheatengine-client-abstractions-results/).

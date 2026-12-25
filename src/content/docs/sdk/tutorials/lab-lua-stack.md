@@ -11,6 +11,7 @@ This plugin creates a Lua function from a constant script, stores it briefly as 
 // File: Plugin.cs
 using CheatEngine.SDK.Annotations.Plugin;
 using CheatEngine.SDK.Hosting.Diagnostics;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 using CheatEngine.SDK.Lua.References;
 using CheatEngine.SDK.Lua.Runtime;
@@ -21,7 +22,7 @@ namespace StackLab;
 [CheatEnginePlugin("Lua Stack Lab")]
 public sealed class StackPlugin : CheatEnginePlugin
 {
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         using var operation = LuaRuntime.AcquireOperation();
         var state = operation.State;
@@ -51,7 +52,7 @@ public sealed class StackPlugin : CheatEnginePlugin
         }
     }
 
-    protected override void OnDisable() { }
+    protected override void OnDisable(PluginContext context) { }
 }
 ```
 

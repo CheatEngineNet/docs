@@ -1,68 +1,60 @@
 ---
 title: Compatibility
-description: Supported Windows, Cheat Engine, .NET, and package combinations across the three projects.
+description: Choose a plugin target, match the Cheat Engine host and understand which combinations have live evidence.
 ---
 
-**SDK, Client and MCP now build with .NET 11 by default.** Each repository pins .NET SDK `11.0.101` on its `main` branch. Use Windows x64 and a managed Cheat Engine 7.7 x64 host. If you already have a plugin or downloaded a ZIP, check which build you have before changing the host.
+**Choose the .NET version your copy of Cheat Engine loads.** SDK 3 and Client 2 include both `net11.0` and `net10.0`. New Client projects default to .NET 11. The MCP 2.1.0 download requires a .NET 11 host.
 
 ## Choose a build
 
 | Project | .NET 11 default | Staying on .NET 10 |
 | --- | --- | --- |
-| [SDK](/docs/sdk/getting-started/) | Create a `net11.0` class library. The source-built package contains both sets of assemblies. | Keep `net10.0`. NuGet selects the matching assemblies. |
-| [Client](/docs/client/getting-started/) | The template built from source creates a `net11.0` plugin. | Pass `--framework net10.0` to the new template, or use the published 1.2.0 template. |
-| [MCP](/docs/mcp/getting-started/) | The plugin, libraries and standalone gateway target .NET 11, including the Release ZIP. | Build the [compatibility bundle](/docs/mcp/getting-started/#build-from-source) or use the published 2.0.0 ZIP. |
-
-The SDK compiles a project. Its target framework determines which assemblies NuGet selects. Cheat Engine chooses the runtime for every managed plugin it loads. Installing a newer SDK alone leaves that selection unchanged.
+| [SDK](/docs/sdk/getting-started/) | Target `net11.0` with SDK 11.0.101. | Use the same NuGet package, `net10.0` and SDK 10.0.401 or later in the 10.x line. |
+| [Client](/docs/client/getting-started/) | Run `dotnet new ceplugin` with SDK 11.0.101. | Add `--framework net10.0`. Use C# 14 and SDK 10.0.405 for the tested .NET 10 toolchain. |
+| [MCP](/docs/mcp/getting-started/) | Install the DLL and gateway together from the 2.1.0 ZIP. | [Build the .NET 10 pair from the 2.1.0 tag](/docs/mcp/getting-started/#build-from-source) with SDK 10.0.405. |
 
 ## Check the host
 
-Run these commands in PowerShell from the project folder. The first shows the selected build SDK. The second lists the installed runtimes.
+Use Cheat Engine 7.7 x64 on Windows with the managed `hostfxr` loader. Check the x64 .NET installation from PowerShell.
 
 ```powershell
-dotnet --version
+dotnet --list-sdks
 dotnet --list-runtimes
 ```
 
-For a .NET 11 plugin, look for **11.0.1 or a newer 11.0.x patch** in the x64 entries for `Microsoft.NETCore.App`, `Microsoft.WindowsDesktop.App` and `Microsoft.AspNetCore.App`. Check that `ce.runtimeconfig.json` beside Cheat Engine selects `net11.0` and version `11.0.0` for all three frameworks. With `LatestMinor`, the host can select the installed 11.0.1 patch from that baseline. For a .NET 10 host use `net10.0`, `10.0.0` and the 10.0.x runtimes together.
+1. Open `ce.runtimeconfig.json` beside Cheat Engine's executable. Read `runtimeOptions.tfm` and the framework versions. This selection applies to **all managed plugins in that installation**. Installing another SDK leaves it unchanged.
+2. Check for `Microsoft.NETCore.App`, `Microsoft.WindowsDesktop.App` and `Microsoft.AspNetCore.App`. All three must be installed for x64. For .NET 11 use **11.0.1 or a newer 11.0.x patch**. For .NET 10 use 10.0.x.
+3. Match your plugin's target to the runtime. If the host must change, check your other plugins first, close Cheat Engine and preserve custom settings. Follow the [host configuration example](/docs/mcp/getting-started/#prepare-the-host), then restart.
 
-[See the complete runtime configuration](/docs/mcp/getting-started/#prepare-the-host). Close Cheat Engine before editing it. Review other managed plugins first because the change affects the whole installation. The self-contained MCP gateway runs separately.
+The MCP gateway runs separately and includes its own runtime. Replacing the gateway alone cannot fix a plugin runtime mismatch.
 
 ## Upgrade an existing plugin
 
-1. Keep the current target while updating packages. Build with `dotnet build -c Release -warnaserror` to catch new warnings, then run your tests. Keep all Client packages on the same version.
-2. Check the XML documentation in IntelliSense. The SDK and Client libraries built from source include documentation for both targets. The .NET 11 change adds no deprecations. Existing SDK diagnostic [CESDK7001](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/main/analyzers/docs/CESDK7001.md) flags `PointerSize.FromArchitecture`. Use `TargetArchitectureObservation.ConfiguredPointerSize` for the configured width or `TargetArchitectureObservation.Bitness` for target bitness. Client's [experimental APIs](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/README.md#versioning-and-compatibility) require a separate opt-in.
-3. When you are ready to move the host, change the project target to `net11.0`, restore again and review any lock file changes. Build and test the complete output in a separate host installation first. Keep the working .NET 10 output and its matching host settings available until all plugins load and disable cleanly.
+The package major and the runtime major can change independently. For a .NET 10 plugin, first keep `net10.0` and upgrade the packages. Update both [SDK lifecycle methods](/docs/sdk/guides/#upgrading-an-existing-plugin) if you derive from `CheatEnginePlugin`. Client plugin authors can keep their [Client hooks and module signatures](/docs/client/troubleshooting/#upgrading).
+
+Build and test the complete output in a fresh directory, then try enable, disable and re-enable on an isolated host. Move to `net11.0` when the target installation is ready. Restore and review your lock file after each change.
 
 ## Published releases
 
-The versions below predate the change on `main`. The reference pages describe these exact packages and ZIP.
-
-| Project | Version | Requirements |
+| Project | Version | What to install or build against |
 | --- | --- | --- |
-| SDK | **2.0.2** | Cheat Engine 7.7 x64 with the managed host, the .NET 10 x64 runtime frameworks, and .NET SDK 10.0.401 or later to build a plugin. |
-| Client | **1.2.0** | The same managed host and runtimes. Use .NET SDK 10.0.402 or later for the Client generator. Keep Client packages on one version. Client 1.2.x requires SDK 2.0.2 or newer in the 2.x line. |
-| MCP | **2.0.0** | Cheat Engine 7.7 x64 and the .NET 10 x64 runtime frameworks for the plugin. Install the plugin and standalone gateway from the same ZIP. |
-
-[SDK requirements](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v2.0.2/README.md#requirements) · [Client requirements](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v1.2.0/README.md#requirements) · [MCP host requirements](/docs/mcp/getting-started/)
+| SDK | **3.0.0** | Reference [CheatEngine.SDK](https://www.nuget.org/packages/CheatEngine.SDK/3.0.0) directly to include generators and the native Lua bridge. |
+| Client | **2.0.0** | Keep the seven [Client packages](/docs/client/packages/) on one version. A plugin needs direct Client and SDK references. The SDK range is `[3.0.0, 4.0.0)`. |
+| MCP | **2.1.0** | Use the [Windows x64 ZIP and checksum](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.1.0) together. No separate Client or SDK installation is required. |
 
 ## What MCP bundles
 
-The [MCP submodules](https://github.com/CheatEngineNet/CheatEngine.Mcp/tree/main/externals) pin exact commits. The .NET 11 migration uses [SDK `5eaa825`](https://github.com/CheatEngineNet/CheatEngine.SDK/commit/5eaa825132fdaece6290af5461eb8a9675300b82) and [Client `98debba`](https://github.com/CheatEngineNet/CheatEngine.Client/commit/98debbaf7a2209cd1f9baf15459fb4932ca44b20). Client points to the same SDK commit. Clone recursively to use the revisions recorded by your checkout.
+MCP builds the SDK and Client from [pinned submodules](https://github.com/CheatEngineNet/CheatEngine.Mcp/tree/v2.1.0/externals). The Client submodule points to the same SDK revision.
 
-MCP 2.0.0 builds against these exact source revisions. Use the versions in the table above when you consume SDK or Client as a separate NuGet package.
-
-| Dependency | Revision used by MCP 2.0.0 |
+| Dependency | Revision used by MCP 2.1.0 |
 | --- | --- |
-| CheatEngine.SDK | [`7eafbda`](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/7eafbdaed74cad7fc6520ca3c1dd67c9a25bd68b) |
-| CheatEngine.Client | [`22def3c`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/22def3cae2e1324d3b8818ec7601aecd5a552556) |
+| CheatEngine.SDK | [`4210547`](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/421054787390d54c710e0c12c16eb5252bad44ac) |
+| CheatEngine.Client | [`1312d6a`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/1312d6a2ddeb662176a0effabd1d682461084a2b) |
 
 ## Host evidence
 
-The [MCP .NET 11 build](https://github.com/CheatEngineNet/CheatEngine.Mcp/pull/62) passed a startup test on **Cheat Engine 7.7.3.10978 x64** with .NET **11.0.1**. The test loaded the Release plugin in two isolated instances and checked that the gateway kept serving the remaining instance after one closed. The older **7.7.0.10621** build was unavailable for this test.
+The declared minimum is **7.7.0.10621 x64**. That build was unavailable for this release. Observations on **7.7.3.10978 x64** apply only to the combinations and scenarios tested. Treat an unrecorded host build as unverified, even if its version is newer.
 
-Declared requirements describe the intended platform. Exact-host evidence applies to the host build and scenarios recorded in each project's release.
-
-- SDK 2.0.2 reports live rehearsal checks on Cheat Engine **7.7.3.10978** x64 and a release waiver for the minimum **7.7.0.10621** profile. [SDK release notes](https://github.com/CheatEngineNet/CheatEngine.SDK/releases/tag/v2.0.2)
-- Client 1.2.0 records release-only waivers for specific checks. Its full Client sessions and the minimum **7.7.0.10621** profile remain unqualified for the published combination. Check capabilities inside the host before relying on them. [Client release notes](https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.2.0)
-- MCP 2.0.0 documents the qualification scope per feature. Native qualification of six optional kernel operations was deferred for 2.0. [MCP qualification report](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.0.0/docs/qualification/all-tools/README.md#accepted-20-qualification-limit)
+- [SDK 3.0.0](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/CHANGELOG.md#qualification-waivers) records managed plugin loading, lifecycle and recovery checks on 7.7.3.10978. See the release-specific limits for native coverage.
+- [Client 2.0.0](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) records 174 passing checks with SDK 3 and the .NET 11 plugin. The test could not force Windows to reuse a process ID. The .NET 10 build has separate compilation coverage. Check capabilities at runtime for your host.
+- [MCP 2.1.0](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.1.0) passed an isolated two-instance smoke test on .NET 11. Listing 213 tools confirms discovery only. External symbol-source activation and six kernel or DBVM operations remain outside the verified live coverage.

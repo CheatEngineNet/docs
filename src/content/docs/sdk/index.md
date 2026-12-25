@@ -3,9 +3,9 @@ title: "CheatEngine.SDK"
 description: "Build managed Cheat Engine plugins with C#, typed host APIs, and generated Lua bindings."
 ---
 
-CheatEngine.SDK runs inside Cheat Engine. Use it when you want to ship a managed plugin that participates in the host lifecycle, contributes features to the application, or exposes C# functions to the host's Lua engine. The SDK generates the entry point Cheat Engine expects and includes a typed library for working with host objects. [SDK source and README](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/v2.0.2)
+CheatEngine.SDK runs inside Cheat Engine. Use it when you want to ship a managed plugin that participates in the host lifecycle, contributes features to the application, or exposes C# functions to the host's Lua engine. The SDK generates the entry point Cheat Engine expects and includes a typed library for working with host objects. [SDK source and README](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/v3.0.0)
 
-New plugins default to **.NET 11**. Packages built from `main` include both .NET 11 and .NET 10 assemblies. The reference covers **SDK 2.0.2** on Windows x64. [Check host compatibility](/docs/compatibility/). For activation-scoped, higher-level APIs inside a managed plugin, see the [Client docs](/docs/client/). For a connection from a separate MCP application, see the [MCP docs](/docs/mcp/).
+New plugins default to **.NET 11**. The published package includes both .NET 11 and .NET 10 assemblies. The reference covers **SDK 3.0.0** on Windows x64. [Check host compatibility](/docs/compatibility/). For activation-scoped, higher-level APIs inside a managed plugin, see the [Client docs](/docs/client/). For a connection from a separate MCP application, see the [MCP docs](/docs/mcp/).
 
 | If you want to… | Start here |
 | --- | --- |
@@ -17,4 +17,4 @@ New plugins default to **.NET 11**. Packages built from `main` include both .NET
 | Look up public SDK types and members | [SDK API reference](/docs/sdk/reference/) |
 | Check host, runtime, and project versions | [Compatibility](/docs/compatibility/) |
 
-[SDK 2.0.2 release notes](https://github.com/CheatEngineNet/CheatEngine.SDK/releases/tag/v2.0.2) · [NuGet package](https://www.nuget.org/packages/CheatEngine.SDK/2.0.2)
+[SDK 3.0.0 release notes](https://github.com/CheatEngineNet/CheatEngine.SDK/releases/tag/v3.0.0) · [NuGet package](https://www.nuget.org/packages/CheatEngine.SDK/3.0.0)

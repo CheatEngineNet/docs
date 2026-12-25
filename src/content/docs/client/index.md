@@ -3,7 +3,7 @@ title: CheatEngine.Client
 description: Build typed C# plugins with a client whose lifetime follows Cheat Engine’s enable and disable callbacks.
 ---
 
-CheatEngine.Client gives C# plugins a typed API for the Cheat Engine instance that loads them. It builds on the SDK’s managed entry point and provides dependency injection, runtime observations, structured failures, and operations whose ownership follows the plugin activation. The [template built from source](/docs/client/getting-started/#build-the-net-11-template) defaults to **.NET 11** and supports .NET 10. The reference covers Client **1.2.0**, whose template targets .NET 10. [Client 1.2.0 release](https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.2.0)
+CheatEngine.Client gives C# plugins a typed API for the Cheat Engine instance that loads them. It builds on the SDK’s managed entry point and provides dependency injection, runtime observations, structured failures, and operations whose ownership follows the plugin activation. The [published template](/docs/client/getting-started/#build-the-net-11-template) defaults to **.NET 11** and supports .NET 10. The reference covers Client **2.0.0**. [Client 2.0.0 release](https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v2.0.0)
 
 | To do this | Open |
 | --- | --- |
@@ -16,4 +16,4 @@ CheatEngine.Client gives C# plugins a typed API for the Cheat Engine instance th
 | Diagnose a build, activation, or upgrade failure | [Troubleshooting](/docs/client/troubleshooting/) |
 | Check the host, .NET, and SDK version requirements | [Compatibility](/docs/compatibility/) |
 
-Use the [SDK documentation](/docs/sdk/) for entry-point generation, the host ABI, and lower-level bindings. Use the [MCP documentation](/docs/mcp/) when connecting an MCP application to Cheat Engine. [Client architecture](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v1.2.0/README.md#context)
+Use the [SDK documentation](/docs/sdk/) for entry-point generation, the host ABI, and lower-level bindings. Use the [MCP documentation](/docs/mcp/) when connecting an MCP application to Cheat Engine. [Client architecture](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/README.md#context)

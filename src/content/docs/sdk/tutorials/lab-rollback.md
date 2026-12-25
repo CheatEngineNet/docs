@@ -11,6 +11,7 @@ This lab makes two distinct registrations in order. If either fails, the catch b
 // File: Plugin.cs
 using CheatEngine.SDK.Annotations.Lua;
 using CheatEngine.SDK.Annotations.Plugin;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 using CheatEngine.SDK.Lua.Registration;
 using CheatEngine.SDK.Lua.Runtime;
@@ -23,7 +24,7 @@ public sealed class RollbackPlugin : CheatEnginePlugin
     private LuaRegistrationLease? _first;
     private LuaRegistrationLease? _second;
 
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         using var operation = LuaRuntime.AcquireOperation();
         try
@@ -49,7 +50,7 @@ public sealed class RollbackPlugin : CheatEnginePlugin
         }
     }
 
-    protected override void OnDisable()
+    protected override void OnDisable(PluginContext context)
     {
         _second?.Dispose();
         _second = null;

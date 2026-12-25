@@ -13,6 +13,7 @@ using CheatEngine.SDK.Annotations.Lua;
 using CheatEngine.SDK.Annotations.Plugin;
 using CheatEngine.SDK.Engine.Processes;
 using CheatEngine.SDK.Hosting.Diagnostics;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 using CheatEngine.SDK.Hosting.Threading;
 
@@ -21,7 +22,7 @@ namespace ObserveLab;
 [CheatEnginePlugin("Observation Lab")]
 public sealed class ObservationPlugin : CheatEnginePlugin
 {
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         MainThread.Invoke(static _ => Observe(), 0);
     }
@@ -48,7 +49,7 @@ public sealed class ObservationPlugin : CheatEnginePlugin
         }
     }
 
-    protected override void OnDisable() { }
+    protected override void OnDisable(PluginContext context) { }
 }
 
 internal static partial class HostFunctions

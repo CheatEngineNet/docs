@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-This course follows Client **1.2.0** and SDK **2.0.2**. Build a small plugin on a Windows x64 machine you control, then explore the service families. Each lesson explains what to expect and where work can be refused. Use an author-owned local target for any target-dependent exercise. Keep the plugin disabled while rebuilding or replacing its files.
+This course follows Client **2.0.0** and SDK **3.0.0**. Build a small plugin on a Windows x64 machine you control, then explore the service families. Each lesson explains what to expect and where work can be refused. Use an author-owned local target for any target-dependent exercise. For a new build, disable the plugin and close Cheat Engine before replacing files. Restart to load the new assemblies.
 
 ## Core lessons
 
@@ -24,5 +24,6 @@ This course follows Client **1.2.0** and SDK **2.0.2**. Build a small plugin on 
 10. [Call a generated Lua operation](/docs/client/tutorials/lab-lua-operation/) and follow its ownership lifecycle.
 11. [Share settings and state between modules](/docs/client/tutorials/lab-services/) and observe startup and shutdown order.
 12. [Check a practice program’s modules](/docs/client/tutorials/lab-inspection/) and distinguish an absent name from a refused copy.
+13. [Verify an activation-owned timer](/docs/client/tutorials/lab-events/) and inspect the cleanup result after disable.
 
 The Client is an in-process library for a Cheat Engine plugin. It does not connect an external application to the MCP server. See [Client getting started](/docs/client/getting-started/), [Client guides](/docs/client/guides/), and [MCP](/docs/mcp/) for those paths. The [Client reference](/docs/client/reference/) provides deeper API detail. The [compatibility matrix](/docs/compatibility/) describes qualification evidence and host requirements.
