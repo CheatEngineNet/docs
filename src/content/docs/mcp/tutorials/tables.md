@@ -26,6 +26,21 @@ Place your own XML table under a configured allowed table root. Use your actual 
 
 The result gives matching descriptions, types, hierarchy, and possibly `nextOffset`. Repeat with that offset and the same filter. An opaque table can report its format without record metadata. `table_inspect` summarizes a file and `table_list_files` discovers eligible files. Browsing a saved table does not load it. Loading or saving changes host or filesystem state, so check the path and overwrite behavior first.
 
+## Distinguish the loaded table from a file
+
+A saved table on disk can differ from the one already open in Cheat Engine. Use `table_get_status` for the active instance's last loaded format version. This call leaves the current table in place.
+
+```json
+{
+  "name": "table_get_status",
+  "arguments": {
+    "instanceId": "YOUR_INSTANCE_ID"
+  }
+}
+```
+
+Read `tableVersion` as a format version. It does not identify a file. If you also supply `attachmentName`, check `attachmentFound` before interpreting `doNotSave`. The result describes metadata and omits the attachment's contents.
+
 ## Inspect live records and structures
 
 ```json
@@ -39,7 +54,7 @@ The result gives matching descriptions, types, hierarchy, and possibly `nextOffs
 }
 ```
 
-Use `record_get` for selected IDs and `record_find` for a description or address. Live record IDs and saved-file indices belong to separate lists. Records can be grouped, moved, selected, updated, or removed. Activation can run scripts or hold values, so review any effects and permissions before making changes.
+Use `record_get` for selected IDs and `record_find` for a description or address. Set `includeDiagnostics` to `true` on `record_get` for the cached readability and activation time. Missing diagnostic fields mean the host has no observation to report. Live record IDs and saved-file indices belong to separate lists. Records can be grouped, moved, selected, updated, or removed. Activation can run scripts or hold values, so review any effects and permissions before making changes.
 
 Structures describe named layouts of fields. `structure_list` and `structure_get` inspect definitions. `structure_read` interprets known addresses through a definition, and `structure_compare` compares selected groups. A guessed field layout is a hypothesis, especially if the object or program build changed. Creating, editing, importing, exporting, and deleting definitions have state or file effects. Consult the [tool reference](/docs/mcp/reference/tools/) before using them.
 

@@ -81,6 +81,22 @@ Repeat changes and scans if needed. Several copies can survive the same comparis
 
 A successful single-value read returns the resolved address and a textual `value`. Compare it with the demo display. An unreadable address can mean the allocation moved or the process exited. Confirm the target and rescan before selecting another address. Float displays may be rounded, so consider a range and the documented decimal precision. Mapped memory can be excluded by scan settings, which matters for emulator RAM.
 
+## Optional check for a named scanner
+
+Skip this section when following the visible `main` example. If your practice session already owns an independent scanner, use its existing name instead of `YOUR_SCANNER_NAME`. The details call works only on independent scanners.
+
+```json
+{
+  "name": "scan_get_details",
+  "arguments": {
+    "instanceId": "YOUR_INSTANCE_ID",
+    "scannerName": "YOUR_SCANNER_NAME"
+  }
+}
+```
+
+Check `state` first. A running scan may expose only `progress`. A completed scan can report a `summary` and names of saved results without copying rows. When `namesTruncated` is true, the returned list is partial. Resetting the scanner loses its saved comparisons.
+
 ## End the scan
 
 Use `scan_stop` if a scan is still running. Once finished, reset the visible scanner before a fresh first scan.

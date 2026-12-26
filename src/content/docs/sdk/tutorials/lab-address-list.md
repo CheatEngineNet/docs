@@ -12,6 +12,7 @@ This plugin reads the visible list and logs up to ten descriptions. It does not 
 using CheatEngine.SDK.Annotations.Plugin;
 using CheatEngine.SDK.Engine.AddressList;
 using CheatEngine.SDK.Hosting.Diagnostics;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 
 namespace ListLab;
@@ -19,7 +20,7 @@ namespace ListLab;
 [CheatEnginePlugin("Address List Lab")]
 public sealed class ListPlugin : CheatEnginePlugin
 {
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         if (!AddressListAccess.TryGetCurrent(out var list) || !list.TryGetCount(out int count))
         {
@@ -41,7 +42,7 @@ public sealed class ListPlugin : CheatEnginePlugin
         }
     }
 
-    protected override void OnDisable() { }
+    protected override void OnDisable(PluginContext context) { }
 }
 ```
 

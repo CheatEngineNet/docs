@@ -30,10 +30,8 @@ for (const key of ['sdk', 'client']) {
       writeFileSync(join(directory, project), [
         '<Project Sdk="Microsoft.NET.Sdk">',
         '  <PropertyGroup>',
-        key === 'sdk' || clientFeed
-          ? '    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>'
-          : '    <TargetFramework>net10.0</TargetFramework>',
-        '    <LangVersion>14.0</LangVersion>',
+        '    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>',
+        '    <LangVersion Condition="\'$(TargetFramework)\' == \'net10.0\'">14.0</LangVersion>',
         '    <Nullable>enable</Nullable>',
         '    <ImplicitUsings>enable</ImplicitUsings>',
         '    <PlatformTarget>x64</PlatformTarget>',
@@ -43,7 +41,8 @@ for (const key of ['sdk', 'client']) {
         '  <ItemGroup>',
         '    <PackageReference Include="CheatEngine.SDK" Version="[' + pins.sdk.version + ']" />',
         key === 'client' && '    <PackageReference Include="CheatEngine.Client" Version="[' + clientVersion + ']" />',
-        key === 'client' && '    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />',
+        key === 'client' && '    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />',
+        key === 'client' && '    <PackageReference Update="Microsoft.Extensions.Configuration.Json" Version="10.0.16" Condition="\'$(TargetFramework)\' == \'net10.0\'" />',
         '  </ItemGroup>',
         '</Project>',
       ].filter(Boolean).join('\n'));

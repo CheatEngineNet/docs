@@ -15,6 +15,7 @@ Replace `Plugin.cs` in a [fresh SDK project](/docs/sdk/tutorials/first-plugin/).
 // File: Plugin.cs
 using CheatEngine.SDK.Annotations.Lua;
 using CheatEngine.SDK.Annotations.Plugin;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 using CheatEngine.SDK.Lua.Marshalling;
 using CheatEngine.SDK.Lua.Registration;
@@ -58,7 +59,7 @@ public sealed class Plugin : CheatEnginePlugin
 {
     private LuaRegistrationLease? _lease;
 
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         using var operation = LuaRuntime.AcquireOperation();
         var result = Progress.TryRegisterLuaFunctions(operation.State);
@@ -70,7 +71,7 @@ public sealed class Plugin : CheatEnginePlugin
         _lease = result.Lease;
     }
 
-    protected override void OnDisable()
+    protected override void OnDisable(PluginContext context)
     {
         _lease?.Dispose();
         _lease = null;
@@ -95,4 +96,4 @@ print(docs_percent_left(37))
 
 Expect 100, 63 and 0 for the first three calls. The next two cannot pass the marshaller. Inspect the protected call result and error information in your host. An invalid input must never be treated as zero percent complete. The last call should still give 63. Disable the plugin to release the registration.
 
-If the generator rejects the declaration, compare the type in both attributes with `ILuaMarshaller<Percent>`. Check the static member names, the `out` parameter and the return attribute target. [Marshaller contracts](/docs/sdk/reference/cheatengine-sdk-lua-marshalling/), [stack reads](/docs/sdk/reference/cheatengine-sdk-lua-state/) and the [generator tests](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v2.0.2/tests/CheatEngine.SDK.SourceGenerators.LuaBindings.Tests/Generator/LuaMarshallerOutputTests.cs) show the boundary in more detail.
+If the generator rejects the declaration, compare the type in both attributes with `ILuaMarshaller<Percent>`. Check the static member names, the `out` parameter and the return attribute target. [Marshaller contracts](/docs/sdk/reference/cheatengine-sdk-lua-marshalling/), [stack reads](/docs/sdk/reference/cheatengine-sdk-lua-state/) and the [generator tests](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/tests/CheatEngine.SDK.SourceGenerators.LuaBindings.Tests/Generator/LuaMarshallerOutputTests.cs) show the boundary in more detail.

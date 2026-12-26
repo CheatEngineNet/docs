@@ -18,6 +18,7 @@ using CheatEngine.SDK.Annotations.Plugin;
 using CheatEngine.SDK.Engine.Objects;
 using CheatEngine.SDK.Engine.Targets;
 using CheatEngine.SDK.Hosting.Diagnostics;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 
 namespace ListLab;
@@ -25,7 +26,7 @@ namespace ListLab;
 [CheatEnginePlugin("Private list lab")]
 public sealed class Plugin : CheatEnginePlugin
 {
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         if (!StringLists.TryCreate(out var owner))
             throw new InvalidOperationException("The host could not create the list.");
@@ -54,7 +55,7 @@ public sealed class Plugin : CheatEnginePlugin
         }
     }
 
-    protected override void OnDisable() { }
+    protected override void OnDisable(PluginContext context) { }
 }
 
 [LuaClass("StringList")]
@@ -83,6 +84,6 @@ The `finally` block is inside `OnEnable` because the exercise finishes with the 
 
 ## Test a wrong assumption
 
-Change just the lookup string from `"green"` to `"missing"`. Rebuild and enable. The comparison should fail and the same cleanup block should run. Restore the string before continuing. If the binding itself fails, compare the letter case and member types against the [StringList implementation](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v2.0.2/libs/CheatEngine.SDK.Engine/Objects/StringList.cs).
+Change just the lookup string from `"green"` to `"missing"`. Rebuild and enable. The comparison should fail and the same cleanup block should run. Restore the string before continuing. If the binding itself fails, compare the letter case and member types against the [StringList implementation](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/src/CheatEngine.SDK.Engine/Objects/StringList.cs).
 
 For normal list work the SDK already supplies `TryIndexOf` and `TryGetCount`. The extra view demonstrates how to model a borrowed class in your own plugin. See [Engine objects](/docs/sdk/reference/cheatengine-sdk-engine-objects/), [binding annotations](/docs/sdk/reference/cheatengine-sdk-annotations/) and [target release states](/docs/sdk/reference/cheatengine-sdk-engine-targets/).

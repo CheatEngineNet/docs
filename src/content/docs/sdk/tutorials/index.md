@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-This course follows SDK 2.0.2 from a first plugin through the boundaries that matter in a real host. Work in a controlled Windows x64 Cheat Engine installation and use your own local test data. Only the final optional module lab needs a selected process.
+This course follows SDK 3.0.0 from a first plugin through the boundaries that matter in a real host. Work in a controlled Windows x64 Cheat Engine installation and use your own local test data. Only the optional module lab needs a selected process.
 
 ## Core lessons
 
@@ -27,5 +27,6 @@ Practice with seven independent projects after the first lesson. Each lab provid
 11. [Own a list and borrow a Lua view](/docs/sdk/tutorials/lab-objects/) reads the same object through typed and generated members.
 12. [Convert a custom Lua value](/docs/sdk/tutorials/lab-marshalling/) turns integers into checked percentages.
 13. [Check a copied module list](/docs/sdk/tutorials/lab-inspection/) compares success with a capacity failure on a local practice program.
+14. [Own a timer for one enable](/docs/sdk/tutorials/lab-events/) and verify its callback lifetime across a restart.
 
 The [SDK overview](/docs/sdk/) and linked upstream source provide the exact signatures and qualification details. Read them for the selected API and host before adding a feature. A catalog entry or a generated binding does not prove that a particular host implements the capability.

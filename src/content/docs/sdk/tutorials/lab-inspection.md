@@ -16,6 +16,7 @@ Replace `Plugin.cs` in a [fresh SDK project](/docs/sdk/tutorials/first-plugin/).
 using CheatEngine.SDK.Annotations.Plugin;
 using CheatEngine.SDK.Engine.Inspection;
 using CheatEngine.SDK.Hosting.Diagnostics;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 
 namespace ModuleLab;
@@ -23,7 +24,7 @@ namespace ModuleLab;
 [CheatEnginePlugin("SDK module check")]
 public sealed class Plugin : CheatEnginePlugin
 {
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         ModuleInfo[] buffer = new ModuleInfo[256];
         var status = EngineInspection.EnumerateModules(buffer, out int written);
@@ -45,7 +46,7 @@ public sealed class Plugin : CheatEnginePlugin
         HostLog.Write(HostLogLevel.Information, "No matching module name was reported.");
     }
 
-    protected override void OnDisable() { }
+    protected override void OnDisable(PluginContext context) { }
 }
 ```
 

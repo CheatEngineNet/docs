@@ -59,9 +59,27 @@ function xmlText(nodes) {
   }).join('');
 }
 
+const manifests = new XMLParser({ ignoreAttributes: false, parseTagValue: false });
+const restoredPackages = new Set();
+
+function packageDirectory(project, id) {
+  const name = id.toLowerCase();
+  const directory = join(values.packages, name, project.version);
+  if (!restoredPackages.has(directory)) {
+    const path = join(directory, name + '.nuspec');
+    const metadata = manifests.parse(readFileSync(path, 'utf8')).package?.metadata;
+    if (metadata?.id !== id || metadata.version !== project.version ||
+        metadata.repository?.['@_commit'] !== project.commit) {
+      throw new Error('Package identity differs from upstream.json. Restore the published package in a fresh cache: ' + path);
+    }
+    restoredPackages.add(directory);
+  }
+  return directory;
+}
+
 function packageXml(project, assembly) {
   const packageName = project === projects.sdk ? project.repository : assembly;
-  const file = join(values.packages, packageName.toLowerCase(), project.version, 'lib', 'net10.0', assembly + '.xml');
+  const file = join(packageDirectory(project, packageName), 'lib', 'net11.0', assembly + '.xml');
   const xml = xmlParser.parse(readFileSync(file, 'utf8')).find((entry) => entry.doc)?.doc;
   const actual = xmlText(xml.find((node) => node.assembly).assembly.find((node) => node.name).name).trim();
   if (actual !== assembly) throw new Error('Unexpected assembly in ' + file + ': ' + actual);
@@ -203,14 +221,19 @@ function generateAssembly(key, project, assembly, path, signatures, slug) {
   return count;
 }
 
-const sdkApi = 'https://github.com/CheatEngineNet/CheatEngine.SDK/tree/' + projects.sdk.commit + '/exemples/api';
+const sdkApi = 'https://github.com/CheatEngineNet/CheatEngine.SDK/tree/' + projects.sdk.commit + '/samples/api';
 
 function generateDotnet(key) {
   const project = projects[key];
-  const files = git(project, 'ls-tree', '-r', '--name-only', project.commit, 'libs').split(/\r?\n/)
+  const files = git(project, 'ls-tree', '-r', '--name-only', project.commit, 'src').split(/\r?\n/)
     .filter((file) => file.endsWith('/PublicAPI.Shipped.txt'));
   if (!files.length) throw new Error('No public API baselines for ' + project.repository);
 
+  // Validate the umbrella and all runtime packages, including Client.Core with no public signatures.
+  packageDirectory(project, project.repository);
+  if (key === 'client') {
+    for (const path of files) packageDirectory(project, path.split('/').at(-2));
+  }
   const index = [
     project.repository + ' **' + project.version + '** public API. Each assembly combines the tagged Roslyn baseline and its additions and removals. Member descriptions, parameters, return values and remarks come from the matching NuGet XML where documented.',
     '',
@@ -257,13 +280,22 @@ function generateDotnet(key) {
       const [id, , severity, notes] = line.split('|').map((field) => field.trim());
       if (/^CECLUA\d+$/.test(id)) rows.push('| [' + id + '](' + sourceUrl(project, diagnosticPath) + ') | ' + severity + ' | ' + text(notes) + ' | [Generated Lua](/docs/client/tutorials/lua/) |');
     }
-    const hosting = 'libs/CheatEngine.Client.Hosting/README.md';
+    const hosting = 'src/CheatEngine.Client.Hosting/README.md';
+    // The 2.0.0 Hosting README still describes the former SDK ceiling. Use the actual build guard.
+    const targets = 'src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets';
+    const ceiling = readSource(project, targets).match(/<_CheatEngineClientSdkUpperMajor>(\d+)</)?.[1];
+    if (!ceiling) throw new Error('Review the supported SDK major in ' + targets);
     for (const line of readSource(project, hosting).split(/\r?\n/)) {
       const [, cell, severity, cause, fix] = line.split('|').map((field) => field.trim());
       const id = cell?.match(/id="(CECLIENT\d+)"/)?.[1];
-      if (id) rows.push('| [' + id + '](' + sourceUrl(project, hosting) + '#' + id + ') | ' + severity + ' | ' + cause + ' | ' + fix + ' |');
+      if (id === 'CECLIENT017') {
+        rows.push('| [' + id + '](' + sourceUrl(project, targets) + ') | ' + severity +
+          ' | Unsupported SDK major (' + ceiling + '.x or later) or an unverified source assembly identity | ' + fix + ' |');
+      } else if (id) {
+        rows.push('| [' + id + '](' + sourceUrl(project, hosting) + '#' + id + ') | ' + severity + ' | ' + cause + ' | ' + fix + ' |');
+      }
     }
-    const contracts = 'libs/CheatEngine.Client.Abstractions/README.md';
+    const contracts = 'src/CheatEngine.Client.Abstractions/README.md';
     for (const [, id, feature] of readSource(project, contracts).matchAll(/^#### (CECLIENT5\d+): (.+)$/gm)) {
       rows.push('| [' + id + '](' + sourceUrl(project, contracts) + '#' + id + ') | Experimental | ' + text(feature) + ' | Check the capability and qualification limits before adopting this API. |');
     }
@@ -350,7 +382,7 @@ function generateMcp() {
   const initialization = JSON.parse(readSource(project, golden + 'gateway-initialize.json'));
   const gates = { AA: 'Auto Assembler', KA: 'kernel access', TCE: 'target code execution', UL: 'unsafe Lua' };
   const conditional = new Map();
-  const toolMap = readSource(project, 'srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/tool-map.md');
+  const toolMap = readSource(project, 'src/CheatEngine.Mcp.Resources/Knowledge/Documents/tool-map.md');
   for (const [, name, codes] of toolMap.matchAll(/^\| \x60(\w+)\x60 \| [^|\n]*→([A-Z/]+)/gm)) {
     conditional.set(name, codes.split('/').map((id) => gates[id] ?? id).join(', '));
   }

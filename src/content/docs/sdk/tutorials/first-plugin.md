@@ -16,7 +16,7 @@ In PowerShell, choose a working directory and run the following commands. These 
 ```powershell
 dotnet new classlib --name GreetingPlugin --framework net11.0
 Set-Location GreetingPlugin
-dotnet add package CheatEngine.SDK --version 2.0.2
+dotnet add package CheatEngine.SDK --version 3.0.0
 ```
 
 Set `PlatformTarget` to `x64` and `AllowUnsafeBlocks` to `true` in the project property group. Unsafe compilation allows the generated Lua callback thunk. Delete the template's `Class1.cs` and save this as `Plugin.cs`.
@@ -25,6 +25,7 @@ Set `PlatformTarget` to `x64` and `AllowUnsafeBlocks` to `true` in the project p
 // File: Plugin.cs
 using CheatEngine.SDK.Annotations.Lua;
 using CheatEngine.SDK.Annotations.Plugin;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 using CheatEngine.SDK.Lua.Registration;
 using CheatEngine.SDK.Lua.Runtime;
@@ -36,7 +37,7 @@ public sealed class GreetingPlugin : CheatEnginePlugin
 {
     private LuaRegistrationLease? _commands;
 
-    protected override void OnEnable()
+    protected override void OnEnable(PluginContext context)
     {
         using var operation = LuaRuntime.AcquireOperation();
         var registration = DocCommands.TryRegisterLuaFunctions(operation.State);
@@ -52,7 +53,7 @@ public sealed class GreetingPlugin : CheatEnginePlugin
         _commands = registration.Lease;
     }
 
-    protected override void OnDisable()
+    protected override void OnDisable(PluginContext context)
     {
         var cleanup = _commands?.ReleaseWithOutcome();
         _commands = null;

@@ -28,7 +28,7 @@ public sealed class Plugin : CheatEngineClientPlugin
     }
 }
 
-public sealed class TableLab(ILogger<TableLab> logger) : ICheatEngineClientModule
+public sealed class TableLab(ITableDetailsClient details, ILogger<TableLab> logger) : ICheatEngineClientModule
 {
     public void OnEnabled(ICheatEngineClient client)
     {
@@ -59,6 +59,15 @@ public sealed class TableLab(ILogger<TableLab> logger) : ICheatEngineClientModul
         {
             logger.LogInformation("Looked up the first record by ID.");
             _ = current.Index;
+            if (details.TryGetDiagnostics(firstId, out var status, out var readFailure))
+            {
+                logger.LogInformation("Cached readability known: {Known}. Timing available: {Timed}.",
+                    status.CachedReadability.HasValue, status.ProcessingMilliseconds.HasValue);
+            }
+            else
+            {
+                logger.LogWarning("Record diagnostics unavailable. Failure kind {Kind}", readFailure.Kind);
+            }
         }
         else
         {
@@ -70,6 +79,10 @@ public sealed class TableLab(ILogger<TableLab> logger) : ICheatEngineClientModul
     public void OnDisabling(ICheatEngineClient client) { }
 }
 ```
+
+## Interpret the record diagnostics
+
+`ITableDetailsClient` is injected separately. `TryGetDiagnostics` returns one `MemoryRecordDiagnostics` snapshot without fetching the record value. A null `CachedReadability` means the cached observation is missing. A null `ProcessingMilliseconds` means activation timing is unavailable. Neither value should be converted to zero or false just to fill a display. The record may have disappeared between calls, so inspect the failure before using either field. [Table details](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/TABLE-DETAILS.md)
 
 ```powershell
 dotnet build .\WorkshopPlugin.csproj --configuration Release --no-restore

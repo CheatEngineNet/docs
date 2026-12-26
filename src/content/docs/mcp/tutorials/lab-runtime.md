@@ -29,6 +29,21 @@ Start a disposable program you own and connect as shown in [Connect and orient](
 
 Check that the reported target is your practice program. Record the process name and the time of the observation if useful. A restarted process may have a different ID and different addresses. Avoid preserving unrelated process information.
 
+## Check symbol readiness
+
+Ask the host whether its symbol handler is ready before interpreting a missing name as a failed lookup.
+
+```json
+{
+  "name": "symbol_get_status",
+  "arguments": {
+    "instanceId": "YOUR_INSTANCE_ID"
+  }
+}
+```
+
+If `symbolsLoaded` is false, record that the observation is incomplete and try again later. A true value applies to this handler. Independent providers may still be loading.
+
 ## Inspect modules and runtime status
 
 ```json

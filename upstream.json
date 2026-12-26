@@ -1,19 +1,19 @@
 {
   "sdk": {
     "repository": "CheatEngine.SDK",
-    "version": "2.0.2",
-    "commit": "0aac856c6ef09473613e530061f00addd42846bb",
-    "diagnostics": "analyzers/CheatEngine.SDK.Analyzers/AnalyzerReleases.Shipped.md"
+    "version": "3.0.0",
+    "commit": "421054787390d54c710e0c12c16eb5252bad44ac",
+    "diagnostics": "src/CheatEngine.SDK.Analyzers/AnalyzerReleases.Shipped.md"
   },
   "client": {
     "repository": "CheatEngine.Client",
-    "version": "1.2.0",
-    "commit": "e7fad52df09d7950facfba370c1496a865d9f008",
-    "diagnostics": "source-generators/CheatEngine.Client.SourceGenerators.Lua/AnalyzerReleases.Shipped.md"
+    "version": "2.0.0",
+    "commit": "1312d6a2ddeb662176a0effabd1d682461084a2b",
+    "diagnostics": "src/CheatEngine.Client.SourceGenerators.Lua/AnalyzerReleases.Shipped.md"
   },
   "mcp": {
     "repository": "CheatEngine.Mcp",
-    "version": "2.0.0",
-    "commit": "75fd4328dc08253d1cb6a907dd5c8757b530a060"
+    "version": "2.1.0",
+    "commit": "e146649b5b040dfb54aeb9136751178bbfd7513d"
   }
 }

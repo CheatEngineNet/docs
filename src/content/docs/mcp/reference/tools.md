@@ -11,7 +11,7 @@ Choose a tool to see its purpose, effects and contract. The [tutorials](/docs/mc
 <details>
 <summary>How to read the tool list</summary>
 
-The gateway advertises **209** tools. The connected gateway’s ` tools/list ` schema defines arguments, result shapes, and annotations. [Release contract snapshot](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/75fd4328dc08253d1cb6a907dd5c8757b530a060/tests/CheatEngine.Mcp.Tests/Contract/Golden/gateway-tools.json)
+The gateway advertises **213** tools. The connected gateway’s ` tools/list ` schema defines arguments, result shapes, and annotations. [Release contract snapshot](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/e146649b5b040dfb54aeb9136751178bbfd7513d/tests/CheatEngine.Mcp.Tests/Contract/Golden/gateway-tools.json)
 
 The effect hint summarizes the tool annotation. Read-only calls can still use resources or take time. High-impact operations focus on capabilities, result fields and recovery.
 
@@ -280,11 +280,13 @@ For routed calls, get a current ` instanceId ` from ` instance_list `. A short c
 | --- | --- | --- | --- |
 | [` scan_delete `](/docs/mcp/reference/tools-scan/#scan_delete) | Delete independent scanner | May modify state | ` short ` |
 | [` scan_first `](/docs/mcp/reference/tools-scan/#scan_first) | Start value scan | May modify state | ` host_scan ` |
+| [` scan_get_details `](/docs/mcp/reference/tools-scan/#scan_get_details) | Get independent scan details | Read-only | ` short ` |
 | [` scan_get_status `](/docs/mcp/reference/tools-scan/#scan_get_status) | Get scan status | Read-only | ` short ` |
 | [` scan_list_results `](/docs/mcp/reference/tools-scan/#scan_list_results) | List scan results | Read-only | ` short ` |
 | [` scan_list_scanners `](/docs/mcp/reference/tools-scan/#scan_list_scanners) | List scanners | Read-only | ` short ` |
 | [` scan_next `](/docs/mcp/reference/tools-scan/#scan_next) | Narrow value scan | May modify state | ` host_scan ` |
 | [` scan_reset `](/docs/mcp/reference/tools-scan/#scan_reset) | Reset scan | May modify state | ` short ` |
+| [` scan_save_results `](/docs/mcp/reference/tools-scan/#scan_save_results) | Save scan baseline | May modify state | ` host_scan ` |
 | [` scan_stop `](/docs/mcp/reference/tools-scan/#scan_stop) | Stop scan | May modify state | ` short ` |
 
 ## speedhack
@@ -324,6 +326,7 @@ For routed calls, get a current ` instanceId ` from ` instance_list `. A short c
 | [` symbol_enable_sources `](/docs/mcp/reference/tools-symbol/#symbol_enable_sources) | Enable system symbol sources | May modify state | ` blocking_native ` |
 | [` symbol_find `](/docs/mcp/reference/tools-symbol/#symbol_find) | Find symbols | Read-only | ` host_scan ` |
 | [` symbol_get_module_preference `](/docs/mcp/reference/tools-symbol/#symbol_get_module_preference) | Get module preference | Read-only | ` short ` |
+| [` symbol_get_status `](/docs/mcp/reference/tools-symbol/#symbol_get_status) | Check symbol readiness | Read-only | ` short ` |
 | [` symbol_list_registered `](/docs/mcp/reference/tools-symbol/#symbol_list_registered) | List registered symbols | Read-only | ` blocking_native ` |
 | [` symbol_register `](/docs/mcp/reference/tools-symbol/#symbol_register) | Register a symbol | May modify state | ` short ` |
 | [` symbol_reload `](/docs/mcp/reference/tools-symbol/#symbol_reload) | Reload symbols | May modify state | ` short ` |
@@ -335,6 +338,7 @@ For routed calls, get a current ` instanceId ` from ` instance_list `. A short c
 
 | Tool | Purpose | Effect hint | Dispatch |
 | --- | --- | --- | --- |
+| [` table_get_status `](/docs/mcp/reference/tools-table/#table_get_status) | Get loaded table status | Read-only | ` short ` |
 | [` table_inspect `](/docs/mcp/reference/tools-table/#table_inspect) | Inspect cheat table | Read-only | ` short ` |
 | [` table_list_files `](/docs/mcp/reference/tools-table/#table_list_files) | List table files | Read-only | ` short ` |
 | [` table_list_records `](/docs/mcp/reference/tools-table/#table_list_records) | List saved table records | Read-only | ` short ` |
