@@ -25,6 +25,8 @@ If you repeat the exercise after disabling and re-enabling a plugin, reacquire i
 
 **Read an Address List.** Walk [borrowed SDK records](/docs/sdk/tutorials/lab-address-list/), look up [copied Client rows by ID](/docs/client/tutorials/lab-tables/) or compare [live MCP records](/docs/mcp/tutorials/tables/) with [saved XML](/docs/mcp/tutorials/lab-table/).
 
+**Preview a structure.** Compare [SDK buffers](/docs/sdk/tutorials/lab-structures/) with [Client’s injected reader](/docs/client/tutorials/lab-structures/) using a global definition. Both examples work without a target.
+
 **Convert data.** Follow a number through the [SDK Lua stack](/docs/sdk/tutorials/lab-lua-stack/), decode a local byte array with a [Client codec](/docs/client/tutorials/lab-requests/) or try [MCP arithmetic and byte order](/docs/mcp/tutorials/lab-values/).
 
 **Inspect your practice program.** Compare an [SDK destination buffer](/docs/sdk/tutorials/lab-inspection/), a [Client collection request](/docs/client/tutorials/lab-inspection/) and [MCP module pages](/docs/mcp/tutorials/lab-runtime/) using the same counter below.

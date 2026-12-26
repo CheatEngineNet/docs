@@ -40,6 +40,7 @@ public sealed class ObservationPlugin : CheatEnginePlugin
                 return;
             }
 
+            HostLog.Write(HostLogLevel.Information, $"Host version relation: {info.HostVersionRelation}");
             HostLog.Write(HostLogLevel.Information,
                 $"Host architecture: {info.SystemArchitecture}, target: {info.TargetArchitecture}, pointer size: {info.PointerSize}");
         }
@@ -59,6 +60,6 @@ internal static partial class HostFunctions
 }
 ```
 
-Build with `dotnet build -c Release`, load the output in the controlled host, and enable the plugin. Open a debugger-output viewer and look for the numeric version and observation status or architecture line. With no target selected, unknown target facts are expected. The numeric version is not a complete file version. A failed global or observation is logged and the plugin still enables.
+Build with `dotnet build -c Release`, load the output in the controlled host, and enable the plugin. Open a debugger-output viewer and look for the numeric version and observation status or architecture line. With no target selected, unknown target facts are expected. `info.HostVersionRelation` compares the complete file version with the minimum reference (7.7.0.10621) and newest observed reference (7.7.3.10978). A numeric Lua version alone cannot distinguish builds. If you already have the full `CheatEngineVersion`, call `CheatEngineVersion.ClassifyHostVersion`. Treat the comparison as context and check [host evidence](/docs/compatibility/#host-evidence) separately. A failed global or observation is logged and the plugin still enables.
 
 `OnEnable` runs on the captured thread, so `MainThread.Invoke` takes its inline path here. It illustrates the dispatch boundary without starting a worker or promising host scheduling behavior. If using a worker in a larger plugin, coordinate shutdown and avoid waiting on that worker while it waits on the lifecycle thread. Disable after the test. See the [Engine reference](/docs/sdk/reference/cheatengine-sdk-engine/) and [Hosting reference](/docs/sdk/reference/cheatengine-sdk-hosting/).

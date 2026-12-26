@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-This course follows SDK 3.0.0 from a first plugin through the boundaries that matter in a real host. Work in a controlled Windows x64 Cheat Engine installation and use your own local test data. Only the optional module lab needs a selected process.
+This course follows SDK 3.1.0 from a first plugin through the boundaries that matter in a real host. Work in a controlled Windows x64 Cheat Engine installation and use your own local test data. Only the optional module lab needs a selected process.
 
 ## Core lessons
 
@@ -18,7 +18,7 @@ This course follows SDK 3.0.0 from a first plugin through the boundaries that ma
 
 ## Practice labs
 
-Practice with seven independent projects after the first lesson. Each lab provides a complete `Plugin.cs` and can be built with the same project setup.
+Practice with nine independent projects after the first lesson. Each lab provides a complete `Plugin.cs` and can be built with the same project setup.
 
 7. [Observe the host](/docs/sdk/tutorials/lab-observe/) combines a generated global, runtime facts, dispatch, and logging.
 8. [Inspect the address list](/docs/sdk/tutorials/lab-address-list/) reads borrowed records without a target.
@@ -28,5 +28,6 @@ Practice with seven independent projects after the first lesson. Each lab provid
 12. [Convert a custom Lua value](/docs/sdk/tutorials/lab-marshalling/) turns integers into checked percentages.
 13. [Check a copied module list](/docs/sdk/tutorials/lab-inspection/) compares success with a capacity failure on a local practice program.
 14. [Own a timer for one enable](/docs/sdk/tutorials/lab-events/) and verify its callback lifetime across a restart.
+15. [Preview a saved structure](/docs/sdk/tutorials/lab-structures/) and compare the list capacity with field paging.
 
 The [SDK overview](/docs/sdk/) and linked upstream source provide the exact signatures and qualification details. Read them for the selected API and host before adding a feature. A catalog entry or a generated binding does not prove that a particular host implements the capability.

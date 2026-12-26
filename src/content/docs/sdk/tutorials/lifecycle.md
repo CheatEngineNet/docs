@@ -17,7 +17,7 @@ Create resources in order and release them in reverse order. The greeting lesson
 
 The captured lifecycle thread is the SDK's main-thread boundary. Some APIs explicitly require it. `MainThread.Invoke` executes inline there and uses a guarded synchronous `synchronize` route from another thread. Its callback verifies the captured thread. Host scheduling behavior is separately qualified, so treat a failed dispatch as a real failure. `PluginContext` exposes `Epoch`, `MainThreadId`, `IsMainThread`, `IsCurrent`, and a shutdown token for coordination.
 
-For worker work, capture managed input, observe cancellation, and enter host APIs only through their documented thread and runtime boundaries. Avoid blocking the lifecycle thread waiting for a worker that is itself waiting for `Invoke`. The [main-thread example](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/samples/09-main-thread/README.md) discusses `CheckSynchronize` and shutdown. Pumping messages permits reentrancy, so design state transitions accordingly.
+For worker work, capture managed input, observe cancellation, and enter host APIs only through their documented thread and runtime boundaries. Avoid blocking the lifecycle thread waiting for a worker that is itself waiting for `Invoke`. The [main-thread example](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/samples/09-main-thread/README.md) discusses `CheckSynchronize` and shutdown. Pumping messages permits reentrancy, so design state transitions accordingly.
 
 ## Log an enable
 
@@ -27,6 +27,6 @@ Add this fragment inside an existing plugin's `OnEnable` after importing `CheatE
 HostLog.Write(HostLogLevel.Information, "Greeting plugin enabled.");
 ```
 
-The default sink writes to the Windows debugger. A debugger output viewer can show the message and lifecycle errors. `HostLog.MinimumLevel` filters entries and `HostLog.Sink` selects a sink. Do not log secrets or private target data. Sink failures do not escape `HostLog`. See the [logging example](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/samples/10-logging-and-errors/README.md) for sink configuration and exception logging.
+The default sink writes to the Windows debugger. A debugger output viewer can show the message and lifecycle errors. `HostLog.MinimumLevel` filters entries and `HostLog.Sink` selects a sink. Do not log secrets or private target data. Sink failures do not escape `HostLog`. See the [logging example](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/samples/10-logging-and-errors/README.md) for sink configuration and exception logging.
 
 For a practical check, enable and disable the greeting twice. Verify each enable works and each disable removes its own registration. If enable fails, inspect the host log and check the registration result before attempting again.

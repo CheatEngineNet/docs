@@ -25,7 +25,13 @@ Before switching targets or closing a session, inspect what is still running and
 }
 ```
 
-For a running job, use its returned ID with `runtime_stop_job`. Poll the relevant job until its result establishes that it has ended. Debugger capture and trace, code dissection and search, managed instance searches, pointer work, and kernel watches have their own polling operations. A stop request can still be pending. Check the returned state and any errors before continuing.
+## Poll a managed job
+
+Keep the job ID and the instance ID from the same session. Each managed job poll returns items and progress from one snapshot. Process the items first, including any returned by a poll marked complete. For example, a final response with two items and a completed status contributes both items to your result.
+
+If you need to stop a running job, use its returned ID with `runtime_stop_job`. Poll the relevant job until its result establishes that it has ended. Debugger capture and trace, code dissection and search, managed instance searches, pointer work, and kernel watches have their own polling operations. A stop request can still be pending. A cancellation before the stop signal leaves the job intact. If a stop returns a retryable `partial_effect` with `stop_pending`, cleanup is still in progress. Retry `runtime_stop_job` with the same job ID. For other partial effects, inspect the reported state before retrying.
+
+## Release owned resources
 
 Use the most specific cleanup operation for state you created. Examples include stopping and resetting the visible scan, deleting a named scan or pointer map, and deleting a snapshot. Check the resulting inventory again. `runtime_release_resources` can release retained resources newest first, but may execute patch disable sections and can block or show a dialog. Inspect what it would affect before calling it. It reports incomplete cleanup as `partial_effect`. Orphaned state and manual recovery need special care. Only acknowledge an ID after the resource was actually recovered manually.
 

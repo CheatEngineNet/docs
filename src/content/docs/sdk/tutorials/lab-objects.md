@@ -84,6 +84,6 @@ The `finally` block is inside `OnEnable` because the exercise finishes with the 
 
 ## Test a wrong assumption
 
-Change just the lookup string from `"green"` to `"missing"`. Rebuild and enable. The comparison should fail and the same cleanup block should run. Restore the string before continuing. If the binding itself fails, compare the letter case and member types against the [StringList implementation](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/src/CheatEngine.SDK.Engine/Objects/StringList.cs).
+Change just the lookup string from `"green"` to `"missing"`. Rebuild and enable. The comparison should fail and the same cleanup block should run. Restore the string before continuing. If the binding itself fails, compare the letter case and member types against the [StringList implementation](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/src/CheatEngine.SDK.Engine/Objects/StringList.cs).
 
 For normal list work the SDK already supplies `TryIndexOf` and `TryGetCount`. The extra view demonstrates how to model a borrowed class in your own plugin. See [Engine objects](/docs/sdk/reference/cheatengine-sdk-engine-objects/), [binding annotations](/docs/sdk/reference/cheatengine-sdk-annotations/) and [target release states](/docs/sdk/reference/cheatengine-sdk-engine-targets/).

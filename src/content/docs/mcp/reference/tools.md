@@ -11,7 +11,7 @@ Choose a tool to see its purpose, effects and contract. The [tutorials](/docs/mc
 <details>
 <summary>How to read the tool list</summary>
 
-The gateway advertises **213** tools. The connected gateway’s ` tools/list ` schema defines arguments, result shapes, and annotations. [Release contract snapshot](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/e146649b5b040dfb54aeb9136751178bbfd7513d/tests/CheatEngine.Mcp.Tests/Contract/Golden/gateway-tools.json)
+The gateway advertises **213** tools. The connected gateway’s ` tools/list ` schema defines arguments, result shapes, and annotations. [Release contract snapshot](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/fb71ee47598fe4f8d82ad3e9f723e26c18dbab50/tests/CheatEngine.Mcp.Tests/Contract/Golden/gateway-tools.json)
 
 The effect hint summarizes the tool annotation. Read-only calls can still use resources or take time. High-impact operations focus on capabilities, result fields and recovery.
 

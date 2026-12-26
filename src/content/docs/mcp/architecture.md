@@ -16,24 +16,25 @@ CheatEngine.Mcp.dll inside Cheat Engine
 ```
 
 The gateway is the client-facing server. It builds the tool and resource catalog and serves embedded documents and prompts even when Cheat Engine is closed.
-The plugin hosts the backend on `127.0.0.1` and runs the Cheat Engine operations through its bundled Client and SDK components. [Gateway design](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Gateway/README.md#runtime-behavior) · [Plugin design](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Plugin/README.md)
+The plugin hosts the backend on `127.0.0.1` and runs the Cheat Engine operations through its bundled Client and SDK components. [Gateway design](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Gateway/README.md#runtime-behavior) · [Plugin design](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Plugin/README.md)
 
 Each plugin activation publishes a discovery record in the current Windows user's registry directory.
 The gateway verifies the selected backend's identity before forwarding a call.
-The activation's bearer credential stays in the local connection and discovery data. Treat that data as private to the Windows account. [Discovery and authentication](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Hosting/README.md#instance-discovery) · [Trust boundary](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/SECURITY.md)
+The activation's bearer credential stays in the local connection and discovery data. Treat that data as private to the Windows account. [Discovery and authentication](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Hosting/README.md#instance-discovery) · [Trust boundary](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/SECURITY.md)
 
 ## Instances and resources
 
-- `instance_list` runs in the gateway and returns verified instances with a name, Cheat Engine PID, version, and `instanceId`. Use the ID for every routed call. Display names can repeat, and a restart or re-enable produces a fresh ID. [Instance routing](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Gateway/README.md#instance-routing)
-- `cheatengine://docs/{slug}` resources and workflow prompts are served locally. Live resources under `cheatengine://instances/{instanceId}/...` read from the selected instance. The [MCP reference](/docs/mcp/reference/) lists the available resources and prompts. [Resource design](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Resources/README.md)
-- Running jobs and resources such as named scanners belong to the activation and can depend on its current target. Inspect them with `runtime_list_jobs` and `runtime_list_resources` before switching targets or disabling the plugin. Cheat Engine state such as address-list records can outlive an activation. [Session cleanup](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Resources/Knowledge/Workflows/cleanup-session.md)
+- `instance_list` runs in the gateway and returns verified instances with a name, Cheat Engine PID, version, and `instanceId`. Use the ID for every routed call. Display names can repeat, and a restart or re-enable produces a fresh ID. [Instance routing](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Gateway/README.md#instance-routing)
+- `cheatengine://tools` groups the gateway’s tools by domain. Read it locally, then use `tools/list` for parameter schemas. [Try the resource](/docs/mcp/tutorials/lab-resources/#browse-the-tool-index).
+- `cheatengine://docs/{slug}` resources and workflow prompts are served locally. Live resources under `cheatengine://instances/{instanceId}/...` read from the selected instance. The [MCP reference](/docs/mcp/reference/) lists the available resources and prompts. [Resource design](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Resources/README.md)
+- Running jobs and resources such as named scanners belong to the activation and can depend on its current target. Inspect them with `runtime_list_jobs` and `runtime_list_resources` before switching targets or disabling the plugin. Cheat Engine state such as address-list records can outlive an activation. [Session cleanup](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Resources/Knowledge/Workflows/cleanup-session.md)
 
 ## Plugin and gateway settings
 
 The plugin reads its settings when enabled.
 In order of precedence, start with built-in defaults, then the optional `appsettings.json` beside the DLL, then `%APPDATA%\CheatEngine.Mcp\appsettings.json`, then the dedicated environment overrides.
 `MCP_DATA_DIRECTORY` relocates the per-user settings and logs.
-Disable and re-enable the plugin after editing a file, or restart Cheat Engine to apply a change to its launch environment. [Plugin configuration](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Resources/Knowledge/Documents/configuration.md#where-settings-come-from)
+Disable and re-enable the plugin after editing a file, or restart Cheat Engine to apply a change to its launch environment. [Plugin configuration](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Resources/Knowledge/Documents/configuration.md#where-settings-come-from)
 
 | Setting | Default or normal use |
 | --- | --- |
@@ -48,7 +49,7 @@ Disable and re-enable the plugin after editing a file, or restart Cheat Engine t
 
 The gateway accepts `--instance-directory` and `--call-timeout-seconds` on its command line.
 These override `MCP_INSTANCE_DIRECTORY` and `MCP_GATEWAY_CALL_TIMEOUT_SECONDS` respectively.
-The routed-call timeout defaults to 45 seconds and accepts whole seconds from 5 through 3600. It covers discovery lookup, identity checks, connection, and forwarding. [Gateway options](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Gateway/README.md#command-line-configuration)
+The routed-call timeout defaults to 45 seconds and accepts whole seconds from 5 through 3600. It covers discovery lookup, identity checks, connection, and forwarding. [Gateway options](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Gateway/README.md#command-line-configuration)
 
 ## Capability settings
 
@@ -56,7 +57,7 @@ The plugin's four `Mcp` switches are `EnableUnsafeLua`, `EnableAutoAssembler`, `
 All default to `true` in this release.
 Set them to `false` in the user settings to refuse covered operations and confirm the values with `runtime_get_info.gates` after re-enabling the plugin.
 A tool can still appear in the catalog while its gate is disabled.
-Use trusted inputs and remember that enabled operations run with Cheat Engine's permissions. [Capability checks and limitations](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Resources/Knowledge/Documents/configuration.md#capability-gates)
+Use trusted inputs and remember that enabled operations run with Cheat Engine's permissions. [Capability checks and limitations](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Resources/Knowledge/Documents/configuration.md#capability-gates)
 
 ## Set up the practice folders
 
@@ -98,9 +99,9 @@ All six settings live under `Mcp:Execution`. Start with the defaults. If a call 
 | `JobMaxTtlSeconds` | 300 | Maximum lifetime in seconds, from 1 to 300. A larger requested lifetime fails validation. |
 | `JobBufferLimit` | 4096 | From 1 to 65,536 retained items. A nonzero `dropped` count means the history is incomplete. A low cap can also invalidate a tool’s default request size. |
 
-For example, the gateway can stop waiting after 45 seconds while a 120-second job is still retained. Check [jobs and resources](/docs/mcp/reference/tools-runtime/) before repeating any operation. See the [release execution policy](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/src/CheatEngine.Mcp.Resources/Knowledge/Documents/configuration.md#execution-limits) for tool-specific limits.
+For example, the gateway can stop waiting after 45 seconds while a 120-second job is still retained. Check [jobs and resources](/docs/mcp/reference/tools-runtime/) before repeating any operation. See the [release execution policy](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/src/CheatEngine.Mcp.Resources/Knowledge/Documents/configuration.md#execution-limits) for tool-specific limits.
 
 ## Building from source
 
 The release repository records exact SDK and Client source commits as Git submodules. See [compatibility](/docs/compatibility/) for the bundled revisions.
-To reproduce the release layout, use the repository's pinned .NET SDK, PowerShell 7, and the Windows C++ build tools and SDK required to publish the Native AOT gateway. [Build and verification commands](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/README.md#build-from-source) · [Contributor guide](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/CONTRIBUTING.md)
+To reproduce the release layout, use the repository's pinned .NET SDK, PowerShell 7, and the Windows C++ build tools and SDK required to publish the Native AOT gateway. [Build and verification commands](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/README.md#build-from-source) · [Contributor guide](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.2.0/CONTRIBUTING.md)
