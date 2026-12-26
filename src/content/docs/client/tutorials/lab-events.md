@@ -82,4 +82,4 @@ The activation also tracks the lease. Explicit release lets the module see incom
 | React to a shortcut | `TryRegisterHotkey` | Use an agreed unused chord on the practice machine. Check registration, then verify the handler stops after release. |
 | React to a record edit | `TryWatchRecord` | Use a current record ID and select user edits only if appropriate. Copy a fresh observation later. Release before removing the record. |
 
-Keep handlers synchronous and short. For the concrete key and record parameter contracts see [Client events](/docs/client/reference/cheatengine-client-abstractions-events/) and [subscription examples](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/DEVELOPMENT-TOOLS.md#receive-events-without-blocking-the-host).
+Keep handlers synchronous and short. For the concrete key and record parameter contracts see [Client events](/docs/client/reference/cheatengine-client-abstractions-events/) and [subscription examples](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/DEVELOPMENT-TOOLS.md#receive-events-without-blocking-the-host).

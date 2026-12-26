@@ -5,7 +5,19 @@ sidebar:
   order: 12
 ---
 
-Use a client that exposes MCP prompts and resources. Its interface may hide protocol methods. The JSON below shows method parameters for clients with a protocol inspector. Obtain your instance ID from `instance_list` first.
+Use a client that exposes MCP prompts and resources. Its interface may hide protocol methods. The JSON below shows method parameters for clients with a protocol inspector. You can try the fixed resources with the gateway running and Cheat Engine closed. For live requests, start Cheat Engine with the plugin enabled and obtain an instance ID from `instance_list`.
+
+## Browse the tool index
+
+Call `resources/read` with this parameter object.
+
+```json
+{
+  "uri": "cheatengine://tools"
+}
+```
+
+The result is a compact Markdown index of the 213 tools, grouped by domain. Find `runtime_get_info`, look up its input schema with `tools/list`, then check its [reference entry](/docs/mcp/reference/tools-runtime/#runtime_get_info). The index describes what the gateway knows. Use a live instance to determine which capabilities are available.
 
 ## Read guidance
 

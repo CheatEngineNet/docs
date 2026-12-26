@@ -281,11 +281,16 @@ function generateDotnet(key) {
       if (/^CECLUA\d+$/.test(id)) rows.push('| [' + id + '](' + sourceUrl(project, diagnosticPath) + ') | ' + severity + ' | ' + text(notes) + ' | [Generated Lua](/docs/client/tutorials/lua/) |');
     }
     const hosting = 'src/CheatEngine.Client.Hosting/README.md';
-    // The 2.0.0 Hosting README still describes the former SDK ceiling. Use the actual build guard.
+    // Read the supported major from the guard that reports CECLIENT017 in the build.
     const targets = 'src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets';
     const ceiling = readSource(project, targets).match(/<_CheatEngineClientSdkUpperMajor>(\d+)</)?.[1];
     if (!ceiling) throw new Error('Review the supported SDK major in ' + targets);
-    for (const line of readSource(project, hosting).split(/\r?\n/)) {
+    // Keep links inside diagnostic remedies on the same release as the table itself.
+    const hostingNotes = readSource(project, hosting).replaceAll(
+      'https://github.com/CheatEngineNet/' + project.repository + '/blob/main/',
+      sourceUrl(project, ''),
+    );
+    for (const line of hostingNotes.split(/\r?\n/)) {
       const [, cell, severity, cause, fix] = line.split('|').map((field) => field.trim());
       const id = cell?.match(/id="(CECLIENT\d+)"/)?.[1];
       if (id === 'CECLIENT017') {
@@ -305,7 +310,7 @@ function generateDotnet(key) {
     'Compiler, analyzer and build diagnostics for ' + project.repository + '.', [
       'Find the code in your build output, open its source link for details and rebuild after correcting the cause. The rows cover **' + project.version + '**.',
       '', key === 'sdk' ? 'The CESDK3xxx rules apply to the SDK’s own Engine specifications. For a plugin build, start with [build tools and troubleshooting](/docs/sdk/tutorials/build/).'
-        : 'CECLUA rules cover generated bindings. CECLIENT includes the Hosting build checks and experimental contracts. See [SDK diagnostics](/docs/sdk/reference/diagnostics/) for the shared entry point and SDK bindings.',
+        : 'CECLUA rules cover generated bindings. CECLIENT includes the Hosting build checks and experimental contracts. Check the [SDK dependency range](/docs/client/packages/) or run the [plugin doctor](/docs/client/troubleshooting/#check-a-deployment). See [SDK diagnostics](/docs/sdk/reference/diagnostics/) for the shared entry point and SDK bindings.',
       '', '| Code | Severity | Meaning | Next step |', '| --- | --- | --- | --- |', ...rows,
     ]);
   console.log(project.repository + ' ' + project.version + ': ' + count + ' signatures, ' + descriptions + ' XML members, ' + rows.length + ' diagnostics');

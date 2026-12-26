@@ -82,7 +82,7 @@ public sealed class TableLab(ITableDetailsClient details, ILogger<TableLab> logg
 
 ## Interpret the record diagnostics
 
-`ITableDetailsClient` is injected separately. `TryGetDiagnostics` returns one `MemoryRecordDiagnostics` snapshot without fetching the record value. A null `CachedReadability` means the cached observation is missing. A null `ProcessingMilliseconds` means activation timing is unavailable. Neither value should be converted to zero or false just to fill a display. The record may have disappeared between calls, so inspect the failure before using either field. [Table details](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/TABLE-DETAILS.md)
+`ITableDetailsClient` is injected separately. `TryGetDiagnostics` returns one `MemoryRecordDiagnostics` snapshot without fetching the record value. A null `CachedReadability` means the cached observation is missing. A null `ProcessingMilliseconds` means activation timing is unavailable. Neither value should be converted to zero or false just to fill a display. The record may have disappeared between calls, so inspect the failure before using either field. [Table details](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/TABLE-DETAILS.md)
 
 ```powershell
 dotnet build .\WorkshopPlugin.csproj --configuration Release --no-restore

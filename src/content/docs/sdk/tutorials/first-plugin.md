@@ -16,7 +16,7 @@ In PowerShell, choose a working directory and run the following commands. These 
 ```powershell
 dotnet new classlib --name GreetingPlugin --framework net11.0
 Set-Location GreetingPlugin
-dotnet add package CheatEngine.SDK --version 3.0.0
+dotnet add package CheatEngine.SDK --version 3.1.0
 ```
 
 Set `PlatformTarget` to `x64` and `AllowUnsafeBlocks` to `true` in the project property group. Unsafe compilation allows the generated Lua callback thunk. Delete the template's `Class1.cs` and save this as `Plugin.cs`.

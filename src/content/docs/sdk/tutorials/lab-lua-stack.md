@@ -25,6 +25,10 @@ public sealed class StackPlugin : CheatEnginePlugin
     protected override void OnEnable(PluginContext context)
     {
         using var operation = LuaRuntime.AcquireOperation();
+        var check = operation.TryExecuteChunk("assert(2 + 2 == 4)"u8, "=self-check"u8, out var error);
+        if (!check.IsOk)
+            throw new InvalidOperationException(error ?? "The self-check failed.");
+
         var state = operation.State;
         using LuaFrame frame = new(state);
 
@@ -55,6 +59,8 @@ public sealed class StackPlugin : CheatEnginePlugin
     protected override void OnDisable(PluginContext context) { }
 }
 ```
+
+`TryExecuteChunk` runs a trusted text chunk on the thread that acquired the operation. It discards return values and restores the original stack, including on failure. The error message is a managed copy. To exercise that path in your isolated host, change `== 4` to `== 5` and rebuild. The assertion should fail during enable. Restore `== 4` and rebuild before continuing. Stack cleanup cannot undo script effects. The calculation itself uses `state.TryExecute` because it needs one return value.
 
 Build and enable the plugin, then find `Calculation result: 42` in debugger output. The operation provides the current borrowed state. The frame restores the original stack on every exit. `CreateRef` consumes the function from the stack and keeps it in the runtime's reference table. `TryPushRef` pushes it again, `TryCall` performs a protected call, and `Release` frees the reference while the originating runtime is attached. The `finally` block also runs if the call fails.
 

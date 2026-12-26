@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-These lessons use the MCP 2.1.0 gateway with a local program that you own. Start Cheat Engine and your own disposable test program, then follow the lessons in order. Use the [practice counter](/docs/learn/#build-a-practice-counter-for-the-mcp-lessons) if you need a small test program. Do not use this course to bypass anti-cheat, DRM, or licensing controls.
+These lessons use the MCP 2.2.0 gateway with a local program that you own. Start Cheat Engine and your own disposable test program, then follow the lessons in order. Use the [practice counter](/docs/learn/#build-a-practice-counter-for-the-mcp-lessons) if you need a small test program. Do not use this course to bypass anti-cheat, DRM, or licensing controls.
 
 ## Core lessons
 

@@ -16,7 +16,7 @@ The Client exposes contracts for more than the read-only exercises in this cours
 | Symbol registration | Inspection can own a registration lease. | Release in the same activation and observe the outcome. Other actors may change shared host state. |
 | Value scans | A session owns a scanner and result list. | Experimental `CECLIENT5001`. It blocks while the host scans and must be released before changing target. A refused release may require manual recovery. |
 
-Experimental diagnostics require an explicit compiler opt-in and the APIs can change or disappear in a minor release. Suppression does not qualify a host or remove the need to inspect outcomes. The [Abstractions contract](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/src/CheatEngine.Client.Abstractions/README.md#experimental-apis) explains the diagnostic IDs, lifetime restrictions, and known limits.
+Experimental diagnostics require an explicit compiler opt-in and the APIs can change or disappear in a minor release. Suppression does not qualify a host or remove the need to inspect outcomes. The [Abstractions contract](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/src/CheatEngine.Client.Abstractions/README.md#experimental-apis) explains the diagnostic IDs, lifetime restrictions, and known limits.
 
 During disable, `OnClientDisabling` and module callbacks can use a documented subset of existing state on the main thread. They cannot create new leases, attach to another process, execute Lua, or perform table file operations. Optional deactivation and resource-cleanup interfaces run later for finalization and module-owned cleanup. Hosting attempts all cleanup stages even when one fails. Report any failed or unconfirmed release explicitly.
 

@@ -75,8 +75,46 @@ Build using the command in the first lesson, enable the plugin, observe the mess
 
 A snapshot is a copy and remains usable as data after the activation. It does not keep its source record or process alive. For collection requests, choose a bound appropriate to your display and check the returned completeness information before claiming the collection is exhaustive. A loaded table can have effects beyond a passive data read, so accept only files you trust and understand.
 
+## Continue a value scan
+
+Start with a completed `IValueScanSession` you own for your practice program. Value scans remain experimental (`CECLIENT5001`). Add this helper as `ScanPreview.cs` in the plugin project. Its caller supplies the completed session and remains responsible for releasing it. The helper counts at most eight pages and reports whether the preview is complete.
+
+```csharp
+// File: ScanPreview.cs
+using CheatEngine.Client.Scanning;
+
+namespace WorkshopPlugin;
+
+#pragma warning disable CECLIENT5001
+internal static class ScanPreview
+{
+    public static (int Count, bool Complete) CountMatches(
+        IValueScanSession session, CancellationToken cancellationToken)
+    {
+        ValueScanReadRequest request = new(0, 128);
+        int total = 0;
+        for (int i = 0; i < 8; i++)
+        {
+            ValueScanPage page = session.Read(request, cancellationToken);
+            total += page.Matches.Length;
+            if (page.GetNextRequest(128) is not { } next)
+                return (total, !page.HasMore);
+
+            request = next;
+        }
+
+        return (total, false);
+    }
+}
+#pragma warning restore CECLIENT5001
+```
+
+Call `ScanPreview.CountMatches(session, client.Stopping)` from the same activation. If `Complete` is false, report the count as a preview. Refine the scan if you can no longer read the next index.
+
+A short page can still have more results. `GetNextRequest` advances by the number copied and returns `null` at the end, on an empty page or when the next index exceeds Cheat Engine’s signed 32-bit limit. After a new or refined scan, start at zero. Dispose the session when you finish. See the [scanning reference](/docs/client/reference/cheatengine-client-abstractions-scanning/).
+
 ## Fluent requests
 
 The Fluent package contributes `client.Memory.At(address)` and `client.Memory.Batch<T>()`, plus `client.Patterns.Aob(pattern)`. Builders are immutable and tied to the service used to create them. For an AOB request, choose `InModule` or `InRange`, a protection or alignment filter as needed, and `Take`, `FirstOrNone`, or `RequireSingle` to express the required cardinality. `Take` bounds the copied addresses. Inspect `IsTruncated` before claiming the result is complete. `FirstOrNone` follows the host's unspecified result order. `RequireSingle` refuses ambiguous or indeterminate uniqueness.
 
-A local scoped scan may block the main thread until the host finishes. On some target types the host performs a global scan and the Client filters its copied results afterward. Cancellation cannot interrupt a scan already started. A missing global result list can be indeterminate rather than proof of zero matches. For concrete request types, limits, codecs, and failure semantics see the [Client guides](/docs/client/guides/) and [Fluent README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/src/CheatEngine.Client.Fluent/README.md).
+A local scoped scan may block the main thread until the host finishes. On some target types the host performs a global scan and the Client filters its copied results afterward. Cancellation cannot interrupt a scan already started. A missing global result list can be indeterminate rather than proof of zero matches. For concrete request types, limits, codecs, and failure semantics see the [Client guides](/docs/client/guides/) and [Fluent README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/src/CheatEngine.Client.Fluent/README.md).

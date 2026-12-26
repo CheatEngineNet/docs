@@ -20,13 +20,17 @@ for (const key of ['sdk', 'client']) {
   for (const page of ['getting-started.md', ...globSync('tutorials/*.md', { cwd: join(docs, key) })]) {
     const markdown = readFileSync(join(docs, key, page), 'utf8');
     let index = 0;
-    for (const [, source] of markdown.matchAll(/^\x60{3}csharp[^\n]*\n([\s\S]*?)^\x60{3}/gm)) {
+    const blocks = Array.from(markdown.matchAll(/^\x60{3}csharp[^\n]*\n([\s\S]*?)^\x60{3}/gm), ([, source]) => source);
+    const helpers = blocks.filter((source) => /^\/\/ File: \w+\.cs\r?\n/.test(source) && !source.includes('[CheatEnginePlugin('));
+    assert.ok(helpers.length <= 1, 'Expected at most one companion file in ' + page);
+    for (const source of blocks) {
       if (!source.includes('[CheatEnginePlugin(')) continue;
       const name = key + '-' + basename(page, '.md') + '-' + ++index;
       const directory = join(build, name);
       mkdirSync(directory, { recursive: true });
       const project = name + '.csproj';
       writeFileSync(join(directory, 'Plugin.cs'), source);
+      writeFileSync(join(directory, 'Companion.cs'), helpers[0] ?? '');
       writeFileSync(join(directory, project), [
         '<Project Sdk="Microsoft.NET.Sdk">',
         '  <PropertyGroup>',
@@ -48,6 +52,7 @@ for (const key of ['sdk', 'client']) {
       ].filter(Boolean).join('\n'));
       projects.push('  <Project Path="' + name + '/' + project + '" />');
     }
+    if (helpers.length && !index) throw new Error('Missing plugin for companion file in ' + page);
     if (!index && page === 'getting-started.md') throw new Error('Missing ' + key + ' quickstart plugin');
   }
 }

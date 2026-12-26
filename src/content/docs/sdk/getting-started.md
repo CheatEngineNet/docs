@@ -12,9 +12,9 @@ Build a plugin that answers `docs_greet("world")` from Cheat Engine's Lua Engine
 | Host | Cheat Engine 7.7 for Windows x64 with the managed `hostfxr` loader |
 | Build SDK | .NET SDK 11.0.101 for `net11.0` |
 | Host runtimes | x64 .NET 11 `Microsoft.NETCore.App`, `Microsoft.WindowsDesktop.App`, and `Microsoft.AspNetCore.App` |
-| NuGet package | `CheatEngine.SDK` 3.0.0 |
+| NuGet package | `CheatEngine.SDK` 3.1.0 |
 
-Use `dotnet --list-sdks` and `dotnet --list-runtimes` to check your environment. NuGet selects the `net11.0` assemblies from SDK 3 for this project. The supported plugin shape is a framework-dependent managed class library loaded in the host process. Check the host's existing runtime configuration as part of setup. It controls managed plugin loading for the entire Cheat Engine installation. [Package requirements and load profiles](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/src/CheatEngine.SDK/README.md#load-profiles-and-limits)
+Use `dotnet --list-sdks` and `dotnet --list-runtimes` to check your environment. NuGet selects the `net11.0` assemblies from SDK 3 for this project. The supported plugin shape is a framework-dependent managed class library loaded in the host process. Check the host's existing runtime configuration as part of setup. It controls managed plugin loading for the entire Cheat Engine installation. [Package requirements and load profiles](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/src/CheatEngine.SDK/README.md#load-profiles-and-limits)
 
 **Using a .NET 10 host?** Keep .NET SDK 10.0.401 or later in the 10.x line. Substitute `net10.0` in the project command and output path below, then check the [matching host runtimes](/docs/compatibility/#check-the-host). The C# example works on both targets.
 
@@ -25,7 +25,7 @@ Use the built-in .NET class library template. The SDK ships its generators in th
 ```powershell
 dotnet new classlib --name GreetingPlugin --framework net11.0
 Set-Location GreetingPlugin
-dotnet add package CheatEngine.SDK --version 3.0.0
+dotnet add package CheatEngine.SDK --version 3.1.0
 ```
 
 Add these settings to the existing `PropertyGroup` in `GreetingPlugin.csproj`.
@@ -35,7 +35,7 @@ Add these settings to the existing `PropertyGroup` in `GreetingPlugin.csproj`.
 <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 ```
 
-A `[LuaFunction]` export needs the unsafe compilation opt-in for its generated thunk. The direct package reference enables dynamic loading and entry point generation by default. [SDK build settings](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/src/CheatEngine.SDK/build/CheatEngine.SDK.props)
+A `[LuaFunction]` export needs the unsafe compilation opt-in for its generated thunk. The direct package reference enables dynamic loading and entry point generation by default. [SDK build settings](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/src/CheatEngine.SDK/build/CheatEngine.SDK.props)
 
 ## Add the plugin and its Lua function
 
@@ -93,13 +93,13 @@ internal static partial class DocCommands
 }
 ```
 
-The `partial` class lets the generator add `TryRegisterLuaFunctions`. On enable, the code keeps the returned registration lease for as long as it owns the Lua global. On disable, it releases that lease. If registration reports failure with a non-null lease, the code releases it while the Lua operation is still active. [SDK quick start](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/README.md#quick-start) · [Lua registration contracts](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/src/CheatEngine.SDK.Lua/README.md)
+The `partial` class lets the generator add `TryRegisterLuaFunctions`. On enable, the code keeps the returned registration lease for as long as it owns the Lua global. On disable, it releases that lease. If registration reports failure with a non-null lease, the code releases it while the Lua operation is still active. [SDK quick start](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/README.md#quick-start) · [Lua registration contracts](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/src/CheatEngine.SDK.Lua/README.md)
 
 ## Build and try it
 
 1. Run `dotnet build -c Release`.
 2. Keep the whole `bin/Release/net11.0/` directory together. It contains the plugin, SDK assemblies, dependency and runtime configuration files, and `cheatengine-sdk-lua-bridge.dll`.
-3. In a controlled Cheat Engine installation, open its plugin settings, add `GreetingPlugin.dll` from that directory, then enable it. [Live plugin instructions](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.0.0/tests/CheatEngine.SDK.LivePlugin/README.md#run-it-in-cheat-engine)
+3. In a controlled Cheat Engine installation, open its plugin settings, add `GreetingPlugin.dll` from that directory, then enable it. [Live plugin instructions](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/v3.1.0/tests/CheatEngine.SDK.LivePlugin/README.md#run-it-in-cheat-engine)
 4. Open Cheat Engine's Lua Engine and run `print(docs_greet("world"))`. Expect `Hello, world!`. Disable the plugin in its settings when you're done.
 
-See [troubleshooting](/docs/sdk/guides/#troubleshooting) if the build reports a diagnostic or the plugin fails to load. [SDK 3.0.0 release notes](https://github.com/CheatEngineNet/CheatEngine.SDK/releases/tag/v3.0.0)
+See [troubleshooting](/docs/sdk/guides/#troubleshooting) if the build reports a diagnostic or the plugin fails to load. [SDK 3.1.0 release notes](https://github.com/CheatEngineNet/CheatEngine.SDK/releases/tag/v3.1.0)
