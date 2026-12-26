@@ -10,6 +10,7 @@ CheatEngine.Client gives C# plugins a typed API for the Cheat Engine instance th
 | Create, build, and enable a plugin | [Getting started](/docs/client/getting-started/) |
 | Practice using the services in a plugin | [Client tutorials](/docs/client/tutorials/) |
 | Follow a request through the libraries and tests | [Client source tour](/docs/client/source/) |
+| Find structure inspection, scan paging and deployment checks in source builds | [Source changes](/docs/releases/#source-builds-after-these-releases) |
 | Choose a package or update package references | [Packages](/docs/client/packages/) |
 | Work with modules, runtime facts, capabilities, and failures | [Client guides](/docs/client/guides/) |
 | Look up a type or member | [API reference](/docs/client/reference/) |

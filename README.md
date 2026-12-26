@@ -32,6 +32,10 @@ npm run preview
 3. Use `json` fences for MCP request parameters in the course and source tour. The reference sync checks tool names, required fields, parameter types, enum values, prompt arguments and resource paths against the pinned gateway catalogs. Runtime limits, host effects, actual values and live responses still need separate testing.
 4. Run the normal site checks. The production build and link verifier need only the checked-in pages and Node dependencies. Example compilation and upstream synchronization are separate local checks.
 
+## Track source changes
+
+Keep features that exist only in source in the [source builds section](src/content/docs/releases.md#source-builds-after-these-releases). Link the relevant pull requests and name the required dependency revisions or submodules. Leave `upstream.json`, generated references and package-based examples on published versions. When a release ships, move the applicable instructions into its guides and remove the corresponding source note. If you remove the section, update the links on the SDK and Client landing pages.
+
 ## Update for a release
 
 1. Update the version and release commit in `upstream.json`. Fetch the tag in the corresponding upstream checkout.

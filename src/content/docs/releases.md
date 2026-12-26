@@ -18,3 +18,13 @@ description: Download the documented versions and choose the right migration gui
 - [MCP 2.0 to 2.1](/docs/mcp/migration/) covers the host runtime, paired files and tool discovery.
 
 Check [host compatibility and test evidence](/docs/compatibility/) before replacing a deployment.
+
+## Source builds after these releases
+
+The following changes are for developers building from source. They are absent from SDK 3.0.0, Client 2.0.0 and the MCP 2.1.0 ZIP. For Client, use the SDK revision pinned in the same checkout.
+
+- **Inspect structures.** On the host’s main thread, use `StructureCatalog.TryGetStructures` and `TryReadElements` to list global definitions and page through their fields. In Client, inject `IStructureInspectionClient`. These APIs inspect layouts without reading process values. See the Engine README in [SDK #133](https://github.com/CheatEngineNet/CheatEngine.SDK/pull/133) and `CLIENT-GUIDE.md` in [Client #119](https://github.com/CheatEngineNet/CheatEngine.Client/pull/119).
+- **Handle Lua errors.** On an admitted SDK operation, `TryExecuteChunk` discards returned values, copies any error message and restores the stack. Keep `LuaState.TryExecute` when you need results. Client still requires `EnableUnsafeLuaExecution` for caller-supplied scripts. Stack cleanup cannot reverse side effects. See [SDK #133](https://github.com/CheatEngineNet/CheatEngine.SDK/pull/133).
+- **Continue a value scan.** The experimental `ValueScanPage.GetNextRequest` advances by the number of matches returned. Stop when it returns `null`. If `HasMore` is still true, refine the scan and restart at zero. See the paging example in [Client #119](https://github.com/CheatEngineNet/CheatEngine.Client/pull/119).
+- **Poll an MCP job.** In [MCP #74](https://github.com/CheatEngineNet/CheatEngine.Mcp/pull/74), each page and its progress describe the same instant. Read the final page even when the status is complete. Cancellation before a stop leaves the job available. If a stop reports a partial effect, check its status before retrying.
+- **Check a deployment.** After a Release build, run `dotnet msbuild .\MyPlugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release` with your project name. The doctor inspects the output without loading the plugin. Set `CheatEngineClientHostDirectory` to check the host and add `CheatEngineClientDotNetRoot` to check installed runtimes. See the Hosting README in [Client #119](https://github.com/CheatEngineNet/CheatEngine.Client/pull/119) for `CECLIENT019` through `CECLIENT021`.

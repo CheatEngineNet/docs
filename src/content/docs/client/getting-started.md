@@ -15,7 +15,7 @@ dotnet new ceplugin --name ClientStatus
 Set-Location ClientStatus
 ```
 
-The template defaults to `net11.0` with C# 15. Open `ClientStatus.csproj` and look for two direct package references, `CheatEngine.Client` 2.0.0 and `CheatEngine.SDK` 3.0.0. The first restore writes `packages.lock.json`. Keep it with your project and run `dotnet restore --locked-mode` to check future builds against that graph.
+The template defaults to `net11.0` with C# 15. Open `ClientStatus.csproj` and check the direct references to `CheatEngine.Client` 2.0.0 and `CheatEngine.SDK` 3.0.0. The template also references `Microsoft.Extensions.Configuration.Json` 11.0.1 for .NET 11 or 10.0.16 for .NET 10. The first restore writes `packages.lock.json`. Keep it with your project and run `dotnet restore --locked-mode` to check future builds against that graph.
 
 ## Use the published .NET 10 template
 

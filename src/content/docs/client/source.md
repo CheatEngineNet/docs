@@ -40,9 +40,10 @@ Enable and disable the [activation example](/docs/client/tutorials/activation/) 
 
 ## Reproduce a question in the test suite
 
-From the Client 2.0.0 source checkout with the exact SDK in `global.json`, use the normal package-backed build for this focused check.
+From a fresh Client 2.0.0 checkout, use the .NET SDK pinned in `global.json`. The default build compiles the CheatEngine.SDK submodule. Initialize it before the locked restore.
 
 ```powershell
+git submodule update --init --recursive
 dotnet restore CheatEngine.Client.slnx --locked-mode
 dotnet test --project tests/CheatEngine.Client.Core.Tests --no-restore --filter-class "*RuntimeClientTests" --fail-skips on
 ```
