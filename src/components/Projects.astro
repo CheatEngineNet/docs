@@ -4,17 +4,17 @@ import releases from '../../upstream.json';
 
 const projects = [
   {
-    key: 'sdk', label: 'SDK',
+    key: 'sdk', label: 'CheatEngine.SDK',
     description: 'Host a C# plugin, register Lua exports, and work directly with the Cheat Engine APIs.',
     icon: 'M8 6 2 12l6 6M16 6l6 6-6 6M14 3l-4 18',
   },
   {
-    key: 'client', label: 'Client',
+    key: 'client', label: 'CheatEngine.Client',
     description: 'Build on the SDK with typed APIs, dependency injection, and services that follow the plugin lifecycle.',
     icon: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   },
   {
-    key: 'mcp', label: 'MCP',
+    key: 'mcp', label: 'CheatEngine.Mcp',
     description: 'Connect an MCP application to the local gateway and explore tools, resources, and prompts.',
     icon: 'M5 8v8m14-8v8M8 5h8M8 19h8M5 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM19 22a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM19 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM5 22a3 3 0 1 1 0-6 3 3 0 1 1 0 6Z',
   },
@@ -67,6 +67,7 @@ const projects = [
     font-weight: 650;
     letter-spacing: -0.02em;
   }
+  h3 { flex-wrap: wrap; }
   h3 span {
     align-self: center;
     color: var(--sl-color-gray-3);
@@ -114,7 +115,7 @@ const projects = [
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
-  @media (min-width: 55rem) {
+  @media (min-width: 67rem) {
     li {
       grid-template-columns: auto minmax(0, 1fr) max-content;
       column-gap: 1.35rem;

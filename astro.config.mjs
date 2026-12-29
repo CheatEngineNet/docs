@@ -20,7 +20,10 @@ export default defineConfig({
         SiteTitle: './src/components/SiteTitle.astro',
         PageTitle: './src/components/PageTitle.astro',
       },
-      social: [{ icon: 'github', label: 'GitHub organization', href: 'https://github.com/CheatEngineNet' }],
+      social: [
+        { icon: 'github', label: 'GitHub organization', href: 'https://github.com/CheatEngineNet' },
+        { icon: 'discord', label: 'C#eatEngine Discord', href: 'https://discord.gg/2xRrEEW7H' },
+      ],
       editLink: { baseUrl: 'https://github.com/CheatEngineNet/docs/edit/main/' },
       sidebar: [
         { label: 'Overview', items: [{ label: 'Choose a project', slug: '' }, 'learn', 'compatibility', 'releases'] },

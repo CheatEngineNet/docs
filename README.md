@@ -2,7 +2,7 @@
 
 Documentation for [CheatEngine.SDK](https://github.com/CheatEngineNet/CheatEngine.SDK), [CheatEngine.Client](https://github.com/CheatEngineNet/CheatEngine.Client), and [CheatEngine.Mcp](https://github.com/CheatEngineNet/CheatEngine.Mcp). The published site is served at [cheatenginenet.github.io/docs/](https://cheatenginenet.github.io/docs/).
 
-The site uses the [CheatEngineNet organization icon](https://github.com/CheatEngineNet/.github/blob/main/profile/assets/CheatEngineNet.png) in its header, home page, and favicon.
+The site uses the [official transparent CheatEngineNet logo](https://github.com/CheatEngineNet/.github/blob/ed80529c92565b7c2a1cdd7a502ed3a42f3ab953/profile/assets/CheatEngineNet-Transparent.png), with smaller copies for the header and favicon. The light and dark themes use the new logo’s blue palette. Join the [C#eatEngine Discord](https://discord.gg/2xRrEEW7H) for project discussion.
 
 The [learning paths](src/content/docs/learn.md) connect three courses. Start in [SDK](src/content/docs/sdk/tutorials/index.md), [Client](src/content/docs/client/tutorials/index.md) or [MCP](src/content/docs/mcp/tutorials/index.md). Each project also has a source tour explaining how to follow a call through the implementation and tests.
 

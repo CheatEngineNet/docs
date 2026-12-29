@@ -1,24 +1,28 @@
+/* Brand palette: core navy, electric blue and ice-blue from the official mark.
+ * Dark and light themes share accent roles; body text stays neutral and legible. */
 :root {
-  --sl-color-white: #f6f5fc;
-  --sl-color-gray-1: #e7e5ef;
-  --sl-color-gray-2: #c3c0d2;
-  --sl-color-gray-3: #a4a0b7;
-  --sl-color-gray-4: #79758f;
-  --sl-color-gray-5: #39364b;
-  --sl-color-gray-6: #211f2e;
-  --sl-color-black: #12111b;
-  --sl-color-accent-low: #30254f;
-  --sl-color-accent: #bb9af8;
-  --sl-color-accent-high: #c6adff;
-  --sl-color-bg-nav: #171621;
-  --sl-color-bg-sidebar: #161520;
-  --sl-color-bg-inline-code: #272336;
-  --sl-color-hairline: #302d40;
+  --sl-color-white: #f3f7ff;
+  --sl-color-gray-1: #e0e9f5;
+  --sl-color-gray-2: #c1cfe0;
+  --sl-color-gray-3: #98adc8;
+  --sl-color-gray-4: #6d849e;
+  --sl-color-gray-5: #30455f;
+  --sl-color-gray-6: #17283e;
+  --sl-color-black: #0c1525;
+  --sl-color-accent-low: #173a62;
+  --sl-color-accent: #65b5ff;
+  --sl-color-accent-high: #a5d7ff;
+  --sl-color-bg-nav: #101c2e;
+  --sl-color-bg-sidebar: #0f1b2c;
+  --sl-color-bg-inline-code: #1b2e47;
+  --sl-color-hairline: #2a3d55;
   --sl-color-hairline-shade: var(--sl-color-hairline);
   --sl-color-hairline-light: var(--sl-color-hairline);
-  --docs-surface: #1b1927;
-  --docs-hover: #232033;
-  --docs-focus: #cba7ff;
+  --docs-surface: #142236;
+  --docs-hover: #1c304a;
+  --docs-focus: #8bcfff;
+  --docs-hero-surface: #132743;
+  --docs-hero-border: #294d76;
   --sl-sidebar-width: 17.25rem;
   --sl-content-width: 46rem;
   --sl-content-pad-x: clamp(1.15rem, 3.2vw, 3.25rem);
@@ -33,25 +37,27 @@
 }
 
 :root[data-theme='light'] {
-  --sl-color-white: #19172a;
-  --sl-color-gray-1: #302e43;
-  --sl-color-gray-2: #4a465f;
-  --sl-color-gray-3: #655f7c;
-  --sl-color-gray-4: #81799a;
-  --sl-color-gray-5: #d6d2e3;
-  --sl-color-gray-6: #efedf7;
-  --sl-color-gray-7: #f7f6fc;
-  --sl-color-black: #fefeff;
-  --sl-color-accent-low: #ebe5fc;
-  --sl-color-accent: #6234bb;
-  --sl-color-accent-high: #482387;
-  --sl-color-bg-nav: #fcfbff;
-  --sl-color-bg-sidebar: #f8f8fc;
-  --sl-color-bg-inline-code: #f0edf8;
-  --sl-color-hairline: #e1deec;
-  --docs-surface: #f6f5fb;
-  --docs-hover: #eeebf7;
-  --docs-focus: #6432a5;
+  --sl-color-white: #162b46;
+  --sl-color-gray-1: #263d58;
+  --sl-color-gray-2: #425975;
+  --sl-color-gray-3: #536b87;
+  --sl-color-gray-4: #7890aa;
+  --sl-color-gray-5: #cad9ea;
+  --sl-color-gray-6: #eaf1fa;
+  --sl-color-gray-7: #f4f8fc;
+  --sl-color-black: #fcfdff;
+  --sl-color-accent-low: #ddecff;
+  --sl-color-accent: #2164c7;
+  --sl-color-accent-high: #164b9f;
+  --sl-color-bg-nav: #fcfdff;
+  --sl-color-bg-sidebar: #f4f8fd;
+  --sl-color-bg-inline-code: #e9f1fb;
+  --sl-color-hairline: #dbe5f1;
+  --docs-surface: #f2f7fc;
+  --docs-hover: #e4effc;
+  --docs-focus: #1b56b4;
+  --docs-hero-surface: #eaf3ff;
+  --docs-hero-border: #c4d9f4;
 }
 
 ::selection {
@@ -128,22 +134,27 @@ button[data-open-modal] { justify-content: center; min-width: 2.5rem; }
   .sections { display: none; }
 }
 
-/* The project directory */
+/* Landing page: a clean blue brand field, with the official logo as the only artwork. */
 .hero {
   position: relative;
-  padding-block: clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 3vw, 2.75rem);
-  gap: 1.5rem;
+  background: var(--docs-hero-surface);
+  border: 1px solid var(--docs-hero-border);
+  border-radius: 1rem;
+  padding: clamp(1.4rem, 4vw, 3.25rem);
+  margin-block: 0.75rem 2.25rem;
+  gap: 1.4rem;
 }
 
 .hero h1 {
   font-size: clamp(2.15rem, 5.3vw, 4.5rem);
-  letter-spacing: -0.04em;
-  font-weight: 650;
-  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 680;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
 }
 
 .hero .tagline {
-  max-inline-size: 43ch;
+  max-inline-size: 49ch;
   font-size: clamp(1.0625rem, 1.8vw, 1.3rem);
   line-height: 1.55;
 }
@@ -156,9 +167,12 @@ button[data-open-modal] { justify-content: center; min-width: 2.5rem; }
   font-size: 0.95rem;
   font-weight: 600;
 }
-.hero .secondary { border-color: var(--sl-color-gray-5); }
+.hero .secondary {
+  border-color: var(--docs-hero-border);
+  background: var(--sl-color-bg-nav);
+}
 .hero .secondary:hover { background: var(--docs-hover); }
-.hero .primary:hover { background: var(--sl-color-accent); }
+.hero .primary:hover { background: var(--sl-color-accent); border-color: var(--sl-color-accent); }
 .hero .primary svg { width: 1.15rem; }
 @media (prefers-reduced-motion: no-preference) {
   .hero .primary svg { transition: transform 170ms ease-out; }
@@ -166,33 +180,28 @@ button[data-open-modal] { justify-content: center; min-width: 2.5rem; }
 }
 
 @media (min-width: 50rem) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) 40%;
-    gap: 0;
-  }
-  .hero::before, .hero > img {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(12rem, 31%); gap: clamp(1rem, 5vw, 4rem); }
+  .hero > img {
     grid-area: 1 / 2;
     justify-self: center;
+    margin-inline: 0;
+    width: min(100%, 20rem);
+    height: auto;
   }
-  .hero::before {
-    content: '';
-    width: 100%;
-    aspect-ratio: 480 / 300;
-    background: var(--sl-color-accent);
-    mask: url('../assets/traces.svg') center / contain no-repeat;
-    opacity: 0.43;
-  }
-  .hero > img { width: 41%; position: relative; }
   .hero .stack { grid-area: 1 / 1; }
-  .hero + .sl-markdown-content { margin-top: 0.25rem; }
 }
 
 @media (max-width: 49.999rem) {
-  .hero > img { display: none; }
-  .hero .stack { text-align: start; gap: 1.5rem; }
+  .hero { margin-block: 0.25rem 1.65rem; padding: 1.4rem; }
+  .hero > img {
+    width: clamp(5rem, 18vw, 7rem);
+    justify-self: start;
+    margin-inline: -0.4rem 0;
+  }
+  .hero .stack { text-align: start; gap: 1.25rem; }
   .hero .copy { align-items: flex-start; }
   .hero .actions { justify-content: flex-start; }
-  .hero h1 { font-size: clamp(2rem, 10.2vw, 3.5rem); }
+  .hero h1 { font-size: clamp(2rem, 8.5vw, 3.5rem); }
   .hero .sl-link-button { padding-inline: 0.875rem; font-size: 0.9rem; }
 }
 
